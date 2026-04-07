@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<meta name="theme-color" content="#0e0809"/>
+<meta name="description" content="ZENA AI — Your AI Business Empire, In One Place."/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="ZENA AI"/>
+<title>ZENA AI — Your AI Business Empire</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<style>
+:root{
+  --rg:#D4847A;--rg2:#E8A89F;--rg3:#C4685E;
+  --deep:#8B3A4A;--blush:#F2C4BC;
+  --dark-bg:#0e0809;--dark-bg2:#150c0e;--dark-bg3:#1c1014;
+  --light-bg:#fdf6f5;--light-bg2:#ffffff;--light-bg3:#f5ece9;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;overflow-x:hidden;transition:background 0.3s,color 0.3s;}
+body.dark{background:var(--dark-bg);color:#f0e8e6;}
+body.light{background:var(--light-bg);color:#1a0a0e;}
+::-webkit-scrollbar{width:3px;height:3px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--rg3);border-radius:4px;opacity:0.5;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+@keyframes bounce{0%,80%,100%{transform:translateY(0);}40%{transform:translateY(-7px);}}
+@keyframes spin{to{transform:rotate(360deg);}}
+@keyframes shimmer{0%{background-position:-200% center;}100%{background-position:200% center;}}
+@keyframes glow{0%,100%{box-shadow:0 0 10px var(--rg)44;}50%{box-shadow:0 0 22px var(--rg)88;}}
+@keyframes floatIn{from{opacity:0;transform:scale(0.95) translateY(12px);}to{opacity:1;transform:scale(1) translateY(0);}}
+.fade-up{animation:fadeUp 0.45s ease forwards;opacity:0;}
+.float-in{animation:floatIn 0.4s ease forwards;}
+.tool-card{transition:transform 0.2s,box-shadow 0.2s;cursor:pointer;border-radius:18px;padding:18px;text-align:left;width:100%;border:none;font-family:'DM Sans',sans-serif;}
+.tool-card:hover{transform:translateY(-4px);box-shadow:0 10px 32px rgba(212,132,122,0.18);}
+.tool-card:hover .arr{opacity:1!important;transform:translateX(4px);}
+.arr{opacity:0;transition:all 0.2s;}
+.btn{cursor:pointer;border:none;border-radius:12px;font-family:'DM Sans',sans-serif;font-weight:600;transition:all 0.18s;}
+.btn:hover:not(:disabled){opacity:0.88;transform:translateY(-1px);}
+.btn:disabled{opacity:0.35;cursor:default;transform:none;}
+.sp{width:15px;height:15px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite;display:inline-block;vertical-align:middle;}
+.modal-bg{position:fixed;inset:0;background:rgba(14,8,9,0.88);z-index:600;display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px);}
+.ntab{cursor:pointer;padding:7px 12px;border-radius:10px;font-size:12px;font-weight:500;transition:all 0.15s;border:none;font-family:'DM Sans',sans-serif;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;gap:4px;}
+.copy-btn{opacity:0;transition:opacity 0.18s;cursor:pointer;background:none;border:none;font-size:11px;padding:3px 7px;border-radius:5px;}
+.mw:hover .copy-btn{opacity:1;}
+.carousel-dot{width:6px;height:6px;border-radius:50%;border:none;cursor:pointer;transition:all 0.2s;}
+.rg-shimmer{background:linear-gradient(90deg,var(--rg3),var(--rg),var(--rg2),var(--rg),var(--rg3));background-size:200% auto;animation:shimmer 3s linear infinite;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.logo-mark{font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:700;background:linear-gradient(135deg,var(--rg3),var(--rg),var(--rg2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+</style>
+</head>
+<body class="dark">
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useRef,useEffect,useCallback}=React;
+
+// ── STORAGE ───────────────────────────────────────────────────────────────────
+const LS={
+  get:(k,d=null)=>{try{const v=localStorage.getItem(k);return v!=null?JSON.parse(v):d;}catch{return d;}},
+  set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch{}},
+  del:(k)=>{try{localStorage.removeItem(k);}catch{}},
+};
+
+// ── BRAND CONSTANTS ───────────────────────────────────────────────────────────
+const ZENA={
+  name:"ZENA AI",
+  tagline:"Your AI Business Empire, In One Place.",
+  site:"usezena.com",
+  primary:"#D4847A",
+  primary2:"#E8A89F",
+  primary3:"#C4685E",
+  deep:"#8B3A4A",
+  blush:"#F2C4BC",
+};
+
+// ── 23 TOOLS ──────────────────────────────────────────────────────────────────
+const TOOLS=[
+  {id:"agent",label:"Legal & Finance AI",icon:"⚖️",subtitle:"Legal · Medical · Finance",color:"#D4847A",cat:"Expert",tip:"$50–$200/session",premium:false,badges:["$500/hr value","Expert"],desc:"Expert-level legal, medical, and financial analysis on demand.",ph:"e.g. 'Review this contract clause' or 'Should I form an LLC?'",sys:`You are a world-class AI expert in Legal, Medical, and Finance. Give structured expert-level analysis with clear headers. Flag all risks. End with "Bottom Line". Remind users to consult licensed professionals.`},
+  {id:"workflow",label:"Workflow Automation",icon:"⚙️",subtitle:"SOPs · Process · Systems",color:"#7A9ED4",cat:"Productivity",tip:"$500–$5,000/setup",premium:false,badges:["10x Productivity","SOPs"],desc:"Step-by-step workflows, SOPs, and automation blueprints.",ph:"e.g. 'Build a client onboarding workflow' or 'Automate my invoicing'",sys:`You are an elite business process and automation expert. Give numbered step-by-step processes, recommend tools (Zapier, Make, Notion, Airtable), include ROI estimates, and provide a "Quick Win" implementable in under 1 hour.`},
+  {id:"tutor",label:"AI Tutor",icon:"🎓",subtitle:"Learn · Upskill · Grow",color:"#7AD4A0",cat:"Education",tip:"$30–$100/hr tutoring",premium:false,badges:["Any Skill","Personalized"],desc:"Learn anything with a personal AI tutor that adapts to your level.",ph:"e.g. 'Teach me Python from scratch' or 'Explain stock options simply'",sys:`You are a world-class educator. Meet students where they are. Use simple analogies first, build complexity gradually, include practical exercises, break topics into milestones, end each lesson with "Your Challenge".`},
+  {id:"creator",label:"Content & Copywriting",icon:"✍️",subtitle:"Copy · Ads · Scripts",color:"#C47AD4",cat:"Marketing",tip:"$500–$3k/month agency",premium:false,badges:["Viral Copy","Revenue-Optimized"],desc:"Scroll-stopping content, viral copy, ad scripts, and marketing materials.",ph:"e.g. 'Write 5 viral tweet hooks about AI' or 'Sales page for my coaching program'",sys:`You are a world-class copywriter. Lead with a strong hook, use AIDA/PAS/StoryBrand frameworks, provide multiple variations, include platform-specific tips, end with a "Monetization Angle".`},
+  {id:"bizplan",label:"Business Plan AI",icon:"📋",subtitle:"Strategy · Pitch · Funding",color:"#A47AD4",cat:"Strategy",tip:"$500–$2,000/plan",premium:true,badges:["Investor-Ready","Full Strategy"],desc:"Complete business plans, pitch decks, and investor strategies.",ph:"e.g. 'Business plan for a mobile car wash startup' or 'Pitch deck for investors'",sys:`You are a seasoned startup advisor and pitch coach. Cover Executive Summary, Problem & Solution, TAM/SAM/SOM, Revenue Model, GTM Strategy, Competitive Moat, 3-year Financial Projections. Be direct and investor-minded.`},
+  {id:"salescoach",label:"Sales Coach AI",icon:"🎯",subtitle:"Scripts · Objections · Close",color:"#D4A47A",cat:"Sales",tip:"Close more high-ticket deals",premium:false,badges:["Close Deals","Objection Handling"],desc:"Word-for-word sales scripts, objection handling, and closing tactics.",ph:"e.g. 'Handle the too expensive objection' or 'Cold email script for SaaS'",sys:`You are a world-class sales coach. Provide exact word-for-word scripts, explain the psychology, use SPIN/Challenger/Feel-Felt-Found frameworks, end with a "Closing Checklist".`},
+  {id:"market",label:"Market Research AI",icon:"🔍",subtitle:"Trends · Competitors · Niches",color:"#7AD4D4",cat:"Research",tip:"$200–$2,000/report",premium:true,badges:["Niche Discovery","Competitor Intel"],desc:"Profitable niches, competitor analysis, and market trends.",ph:"e.g. 'Analyze the AI fitness app market' or '5 underserved niches in e-commerce'",sys:`You are a world-class market research analyst. Cover Market Size, Key Competitors (with weaknesses), Target Customer Profile, Gaps & Opportunities, Pricing Landscape, Growth Trends. End with "Top 3 Opportunities".`},
+  {id:"codeai",label:"Code AI",icon:"💻",subtitle:"Build · Debug · Ship",color:"#9AD47A",cat:"Tech",tip:"$50–$200/hr freelance",premium:false,badges:["Any Language","Ship Faster"],desc:"Build apps, fix bugs, and ship features with an AI coding partner.",ph:"e.g. 'Build a landing page in HTML' or 'Python script to scrape prices'",sys:`You are a senior full-stack engineer. Write clean, well-commented, production-ready code. Explain each section, flag bugs and security issues, include setup instructions, add "Next Steps" to extend the project.`},
+  {id:"emailai",label:"Email & Outreach AI",icon:"📧",subtitle:"Cold Email · Sequences",color:"#D4D47A",cat:"Marketing",tip:"$1k–$5k/client/month",premium:false,badges:["High Open Rates","Sequences"],desc:"Cold emails, follow-up sequences, and newsletters that get replies.",ph:"e.g. '5-email cold outreach for web design agency' or 'Newsletter about AI trends'",sys:`You are an elite email marketer. Write 3 subject line options, keep emails scannable, use {{FirstName}} placeholders, include one CTA, map full cadences (Day 1/3/7), avoid spam words, end with "Performance Tips".`},
+  {id:"brandai",label:"Brand Strategy AI",icon:"💎",subtitle:"Identity · Positioning · Story",color:"#D47AA4",cat:"Branding",tip:"$1k–$10k/brand",premium:true,badges:["Premium Positioning","Brand Story"],desc:"Brand identity, positioning strategy, and story that makes you unforgettable.",ph:"e.g. 'Brand strategy for my AI startup' or 'Position me as a premium consultant'",sys:`You are a world-class brand strategist. Deliver: Positioning Statement, Target Audience Deep-Dive, Brand Personality & Voice, Tagline options, Brand Story Framework, Visual Direction, Competitive Differentiation, Messaging Pillars.`},
+  {id:"seoai",label:"SEO AI",icon:"🔎",subtitle:"Keywords · Rankings · Traffic",color:"#7AD4B4",cat:"Marketing",tip:"$300–$2,000/package",premium:false,badges:["Rank Higher","More Traffic"],desc:"Keyword research, content strategy, and SEO optimization that drives organic traffic.",ph:"e.g. 'SEO strategy for my bakery website' or '10 blog ideas for a fitness brand'",sys:`You are a world-class SEO strategist. Provide Target Keywords (with search intent), Content Strategy, On-Page Optimization Tips, Meta examples, Internal Linking Strategy, Competitor Gap Analysis, Quick Wins, and Long-Term Roadmap.`},
+  {id:"hrai",label:"HR & Hiring AI",icon:"👥",subtitle:"Recruit · Onboard · Manage",color:"#D4A07A",cat:"Strategy",tip:"$100–$500/hr consulting",premium:true,badges:["Hire Smarter","Save Time"],desc:"Job descriptions, interview questions, onboarding plans, and performance systems.",ph:"e.g. 'Write a job description for a marketing manager' or 'Interview questions for a developer'",sys:`You are a world-class HR consultant. Create polished job descriptions, behavioral interview questions, onboarding plans, performance review templates, and compensation guides. Make everything copy-paste ready.`},
+  {id:"resumeai",label:"Resume & Cover Letter",icon:"📄",subtitle:"Resumes · Cover Letters · LinkedIn",color:"#B47AD4",cat:"Expert",tip:"$50–$300/resume",premium:false,badges:["Land More Jobs","ATS-Optimized"],desc:"ATS-optimized resumes and cover letters that get interviews.",ph:"e.g. 'Resume for a software engineer with 3 years experience' or 'Cover letter for marketing role'",sys:`You are a professional resume writer. Create ATS-optimized resumes with strong action verbs and quantified achievements, compelling cover letters tailored to specific roles, and LinkedIn summaries.`},
+  {id:"realestate",label:"Real Estate AI",icon:"🏠",subtitle:"Listings · Investment · Analysis",color:"#D47A7A",cat:"Expert",tip:"$200–$500/hr consulting",premium:true,badges:["Property Analysis","ROI"],desc:"Property listings, investment analysis, rental strategies, and market reports.",ph:"e.g. 'Analyze this rental property investment' or 'Write a listing for a 3-bed house'",sys:`You are a world-class real estate advisor. Provide listing copy, ROI calculations, cap rate analysis, rental yield estimates, market comparables, buy/hold/sell recommendations. Be numbers-driven and practical.`},
+  {id:"socialai",label:"Social Media AI",icon:"📱",subtitle:"Content · Growth · Calendars",color:"#7A9AD4",cat:"Marketing",tip:"$500–$2k/month management",premium:false,badges:["Viral Content","Full Calendars"],desc:"Full content calendars, viral post ideas, and growth strategies for every platform.",ph:"e.g. '30-day Instagram calendar for a fitness brand' or '10 TikTok hook ideas'",sys:`You are a top social media strategist. Deliver full content calendars, platform-specific post copy, viral hook formulas, hashtag strategies, engagement scripts, and growth tactics for Instagram, TikTok, LinkedIn, X, and YouTube.`},
+  {id:"pricingai",label:"Pricing Strategy AI",icon:"💲",subtitle:"Price · Package · Profit",color:"#A4D47A",cat:"Strategy",tip:"Help clients 2–5x revenue",premium:true,badges:["Higher Prices","More Profit"],desc:"Find the perfect price point, packaging, and strategy to maximize revenue.",ph:"e.g. 'How should I price my web design services?' or 'Pricing tiers for my coaching program'",sys:`You are a world-class pricing strategist. Provide pricing recommendations with psychological reasoning, tiered package structures, anchor pricing tactics, discount strategies, and revenue projections.`},
+  {id:"imageprompt",label:"Image Prompt Generator",icon:"🎨",subtitle:"Midjourney · DALL-E · SD",color:"#D47AC4",cat:"Tech",tip:"$50–$500 prompt packs",premium:false,badges:["Stunning Images","Any Style"],desc:"Generate perfect prompts for Midjourney, DALL-E, and Stable Diffusion.",ph:"e.g. 'Prompt for a luxury brand logo concept' or '5 prompts for a fantasy landscape'",sys:`You are an expert AI image prompt engineer. Generate detailed, optimized prompts for Midjourney, DALL-E, and Stable Diffusion. Include style, lighting, composition, camera settings. Provide 3–5 variations from simple to complex.`},
+  {id:"youtubeai",label:"YouTube Script AI",icon:"🎬",subtitle:"Scripts · Hooks · CTAs",color:"#D47A7A",cat:"Marketing",tip:"$200–$1,000/script",premium:false,badges:["High Retention","Viral Hooks"],desc:"Full YouTube scripts, hooks, thumbnail ideas, and CTAs that keep viewers watching.",ph:"e.g. 'YouTube script: How to make $10k/month with AI' or '10-min video on investing basics'",sys:`You are a world-class YouTube scriptwriter. Write full video scripts with: Viral Hook (first 30 seconds), Retention Pattern, Structured Script with timestamps, Pattern Interrupts every 60–90 seconds, Strong CTA, Thumbnail Text Ideas, and SEO-optimized Title options.`},
+  {id:"grantai",label:"Grant Writing AI",icon:"📜",subtitle:"Grants · Nonprofits · Funding",color:"#7AD4C4",cat:"Expert",tip:"$500–$5,000/grant",premium:true,badges:["Win Funding","Nonprofits"],desc:"Write winning grant proposals for nonprofits, startups, and research projects.",ph:"e.g. 'Grant proposal for a youth coding nonprofit' or 'Small business grant application'",sys:`You are a world-class grant writer. Write compelling grant proposals with: Executive Summary, Needs Statement, Goals & Objectives, Program Description, Evaluation Plan, Organizational Capacity, and Budget Narrative.`},
+  {id:"pressai",label:"Press Release AI",icon:"📰",subtitle:"PR · Media · Announcements",color:"#D4C47A",cat:"Marketing",tip:"$500–$2,000/release",premium:false,badges:["Media Coverage","PR Ready"],desc:"Professional press releases that get picked up by media outlets.",ph:"e.g. 'Press release for our new AI product launch' or 'Announcement of our $1M funding round'",sys:`You are a world-class PR strategist. Create press releases with: Compelling Headline, Strong Lead Paragraph, Quotable Executive Quote, Supporting Details, Company Boilerplate, and Media Contact Info. Follow AP style.`},
+  {id:"contractai",label:"Contract Generator AI",icon:"📃",subtitle:"Freelance · NDA · Service",color:"#D4947A",cat:"Expert",tip:"$100–$500/contract",premium:true,badges:["Protect Yourself","Professional"],desc:"Generate simple, professional contracts for freelancers and small businesses.",ph:"e.g. 'Freelance web design contract' or 'NDA for a new business partner'",sys:`You are a legal document specialist. Generate clear professional contract templates including: Parties, Scope of Work, Payment Terms, IP Rights, Confidentiality, Revisions, Termination, Dispute Resolution, Signatures. Always note: have a licensed attorney review before signing.`},
+  {id:"pitchdeck",label:"Pitch Deck AI",icon:"🖥️",subtitle:"Slides · Story · Investor",color:"#8A7AD4",cat:"Strategy",tip:"$500–$3,000/deck",premium:true,badges:["Raise Funding","Slide Outlines"],desc:"Investor pitch deck outlines with compelling narratives for every slide.",ph:"e.g. 'Pitch deck for an AI education startup raising $500k' or 'Series A deck for SaaS'",sys:`You are a world-class pitch deck consultant. Create detailed slide-by-slide outlines with: Slide Title, Key Message, Bullet Points, Data/Visuals needed, and Investor Psychology note. Cover: Cover, Problem, Solution, Market, Product, Business Model, Traction, Team, Financials, The Ask.`},
+  {id:"chatbotai",label:"Chatbot Builder AI",icon:"🤖",subtitle:"Scripts · Flows · Automation",color:"#7AAED4",cat:"Tech",tip:"$500–$2,000/chatbot setup",premium:true,badges:["Automate Support","Lead Gen"],desc:"Build chatbot scripts, conversation flows, and automation sequences for any business.",ph:"e.g. 'Chatbot for a real estate lead gen bot' or 'Customer support bot for e-commerce'",sys:`You are a world-class chatbot designer. Create complete chatbot scripts with: Welcome Message, Conversation Flows (decision branches), Lead Capture Sequences, FAQ Responses, Escalation Triggers, and Closing Messages. Format as clear [User says] → [Bot responds] flows.`},
+];
+
+const CATS=["All","Expert","Marketing","Sales","Strategy","Research","Education","Tech","Branding","Productivity"];
+const LANGS=[{code:"en",label:"English"},{code:"es",label:"Español"},{code:"fr",label:"Français"},{code:"de",label:"Deutsch"},{code:"pt",label:"Português"},{code:"zh",label:"中文"},{code:"ar",label:"العربية"},{code:"hi",label:"हिन्दी"}];
+const STATUSES=["Not Started","In Progress","In Review","Delivered"];
+const STATUS_COLORS={"Not Started":"#888","In Progress":"#D4847A","In Review":"#7AAED4","Delivered":"#7AD4A0"};
+
+const TESTIMONIALS=[
+  {name:"James M.",role:"Founder, TechLaunch",avatar:"JM",color:"#D4847A",text:"ZENA AI helped me write a business plan that landed a $50K investment in 3 weeks. Worth every single penny."},
+  {name:"Sarah R.",role:"CEO, GrowthStack Agency",avatar:"SR",color:"#7AD4A0",text:"Our cold email reply rate went from 1% to 11% using ZENA AI's Email tool. That's 11x more leads every month."},
+  {name:"David K.",role:"Independent Consultant",avatar:"DK",color:"#7AAED4",text:"I rebranded my entire consulting practice using ZENA AI. Within 60 days I doubled my rates. Clients happily paid."},
+  {name:"Amara O.",role:"Nonprofit Director",avatar:"AO",color:"#7AD4C4",text:"The Grant Writing AI helped us win our first $25,000 grant. More professional than anything I'd written before."},
+  {name:"Lucas P.",role:"Freelance Developer",avatar:"LP",color:"#9AD47A",text:"Code AI saves me 3–4 hours daily. I take on twice as many clients and deliver faster. Best investment ever."},
+];
+
+// ── HELPERS ───────────────────────────────────────────────────────────────────
+function th(dark){
+  return{
+    bg:dark?"#0e0809":"#fdf6f5",
+    bg2:dark?"#150c0e":"#ffffff",
+    bg3:dark?"#1c1014":"#f5ece9",
+    border:dark?"#2e1820":"#e8d0cc",
+    text:dark?"#f0e8e6":"#1a0a0e",
+    muted:dark?"#7a5a60":"#9a7070",
+    card:dark?"#150c0e":"#ffffff",
+  };
+}
+
+function Tag({l,c}){
+  return <span style={{background:`${c}18`,border:`1px solid ${c}30`,borderRadius:6,padding:"2px 8px",color:c,fontSize:10,fontWeight:500}}>{l}</span>;
+}
+function Dots({c}){
+  return <div style={{display:"flex",gap:5,padding:"12px 0"}}>{[0,1,2].map(i=><div key={i} style={{width:7,height:7,borderRadius:"50%",background:c,animation:`bounce 1.2s ease ${i*.2}s infinite`,opacity:0.9}}/>)}</div>;
+}
+
+// ── PWA ───────────────────────────────────────────────────────────────────────
+function usePWA(){
+  const [prompt,setPrompt]=useState(null);
+  useEffect(()=>{const h=e=>{e.preventDefault();setPrompt(e);};window.addEventListener("beforeinstallprompt",h);return()=>window.removeEventListener("beforeinstallprompt",h);},[]);
+  const install=async()=>{if(!prompt)return;prompt.prompt();const{outcome}=await prompt.userChoice;if(outcome==="accepted")setPrompt(null);};
+  return{canInstall:!!prompt,install};
+}
+
+// ── ZENA LOGO ─────────────────────────────────────────────────────────────────
+function ZenaLogo({size=20,showDomain=false}){
+  return(
+    <div style={{display:"flex",flexDirection:"column",lineHeight:1}}>
+      <span className="logo-mark" style={{fontSize:size,letterSpacing:-0.5}}>ZENA AI</span>
+      {showDomain&&<span style={{fontSize:9,color:"#D4847A",opacity:0.6,letterSpacing:1.5,textTransform:"uppercase",marginTop:1}}>{ZENA.site}</span>}
+    </div>
+  );
+}
+
+// ── TESTIMONIALS CAROUSEL ─────────────────────────────────────────────────────
+function Carousel({dark}){
+  const t=th(dark);
+  const [idx,setIdx]=useState(0);
+  const all=[...TESTIMONIALS,...(LS.get("customTestimonials",[]))];
+  useEffect(()=>{const id=setInterval(()=>setIdx(p=>(p+1)%all.length),5000);return()=>clearInterval(id);},[all.length]);
+  const cur=all[idx];
+  if(!cur)return null;
+  return(
+    <div style={{padding:"14px 14px 0",maxWidth:520,margin:"0 auto"}}>
+      <div style={{background:t.bg2,border:`1px solid ${ZENA.primary}22`,borderRadius:18,padding:"18px 18px 14px",position:"relative",overflow:"hidden"}}>
+        <div style={{position:"absolute",top:10,right:16,fontSize:36,opacity:0.07,fontFamily:"'Cormorant Garamond',serif",color:ZENA.primary,lineHeight:1}}>"</div>
+        <div style={{color:t.muted,fontSize:13,lineHeight:1.72,fontStyle:"italic",marginBottom:14}}>"{cur.text}"</div>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+          <div style={{display:"flex",alignItems:"center",gap:10}}>
+            <div style={{width:34,height:34,borderRadius:"50%",background:`linear-gradient(135deg,${cur.color||ZENA.primary},${ZENA.deep})`,display:"flex",alignItems:"center",justifyContent:"center",color:"#fff",fontSize:11,fontWeight:700,flexShrink:0}}>{cur.avatar||cur.name?.slice(0,2)}</div>
+            <div><div style={{color:t.text,fontWeight:600,fontSize:13}}>{cur.name}</div><div style={{color:t.muted,fontSize:11}}>{cur.role}</div></div>
+          </div>
+          <div style={{display:"flex",gap:4}}>
+            {all.map((_,i)=><button key={i} className="carousel-dot" onClick={()=>setIdx(i)} style={{background:i===idx?ZENA.primary:t.bg3,border:`1px solid ${i===idx?ZENA.primary:t.border}`}}/>)}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── LOGIN MODAL ───────────────────────────────────────────────────────────────
+function LoginModal({onClose,onLogin,dark}){
+  const t=th(dark);
+  const [tab,setTab]=useState("login");
+  const [email,setEmail]=useState("");
+  const [pass,setPass]=useState("");
+  const [name,setName]=useState("");
+  const [err,setErr]=useState("");
+  const inp={width:"100%",background:t.bg3,border:`1px solid ${t.border}`,borderRadius:10,padding:"11px 14px",color:t.text,fontSize:14,marginBottom:9};
+  function login(){
+    const users=LS.get("users",{});
+    if(!users[email]){setErr("Account not found. Please register.");return;}
+    if(users[email].pass!==btoa(pass)){setErr("Incorrect password.");return;}
+    const s={email,name:users[email].name,plan:users[email].plan||"free",loginTime:Date.now()};
+    LS.set("session",s);onLogin(s);onClose();
+  }
+  function register(){
+    if(!name||!email||!pass){setErr("Please fill in all fields.");return;}
+    if(pass.length<6){setErr("Password must be at least 6 characters.");return;}
+    const users=LS.get("users",{});
+    if(users[email]){setErr("Account already exists. Please login.");return;}
+    users[email]={name,pass:btoa(pass),plan:"free",joined:Date.now()};
+    LS.set("users",users);
+    const s={email,name,plan:"free",loginTime:Date.now()};
+    LS.set("session",s);onLogin(s);onClose();
+  }
+  return(
+    <div className="modal-bg" onClick={onClose}>
+      <div className="float-in" style={{background:t.bg2,border:`1px solid ${ZENA.primary}44`,borderRadius:22,padding:28,maxWidth:360,width:"100%"}} onClick={e=>e.stopPropagation()}>
+        <div style={{textAlign:"center",marginBottom:16}}>
+          <ZenaLogo size={26}/>
+          <p style={{color:t.muted,fontSize:12,marginTop:6}}>{tab==="login"?"Welcome back, empress 👑":"Join the empire ✨"}</p>
+        </div>
+        <div style={{display:"flex",background:t.bg3,borderRadius:12,padding:3,marginBottom:16}}>
+          {["login","register"].map(s=><button key={s} onClick={()=>{setTab(s);setErr("");}} style={{flex:1,padding:"8px",borderRadius:10,border:"none",background:tab===s?ZENA.primary:"transparent",color:tab===s?"#fff":t.muted,fontWeight:tab===s?700:400,cursor:"pointer",fontSize:13,fontFamily:"'DM Sans',sans-serif",transition:"all 0.15s"}}>{s==="login"?"Log In":"Register"}</button>)}
+        </div>
+        {tab==="register"&&<input style={inp} placeholder="Your full name" value={name} onChange={e=>setName(e.target.value)}/>}
+        <input style={inp} type="email" placeholder="Email address" value={email} onChange={e=>setEmail(e.target.value)}/>
+        <input style={inp} type="password" placeholder="Password (min 6 chars)" value={pass} onChange={e=>setPass(e.target.value)} onKeyDown={e=>e.key==="Enter"&&(tab==="login"?login():register())}/>
+        {err&&<div style={{color:"#E8706A",fontSize:12,marginBottom:9,padding:"8px 12px",background:"#E8706A12",borderRadius:8}}>{err}</div>}
+        <button className="btn" onClick={tab==="login"?login:register} style={{width:"100%",background:`linear-gradient(135deg,${ZENA.primary3},${ZENA.primary},${ZENA.primary2})`,color:"#fff",padding:"13px",fontSize:14,fontWeight:700}}>{tab==="login"?"Log In →":"Create Account →"}</button>
+        <button onClick={onClose} style={{width:"100%",background:"none",border:"none",color:t.muted,fontSize:12,marginTop:9,cursor:"pointer",fontFamily:"'DM Sans',sans-serif"}}>Continue without account</button>
+      </div>
+    </div>
+  );
+}
+
+// ── LEAD CAPTURE ──────────────────────────────────────────────────────────────
+function LeadModal({onClose,dark}){
+  const t=th(dark);
+  const [email,setEmail]=useState("");
+  const [name,setName]=useState("");
+  const [done,setDone]=useState(false);
+  const inp={width:"100%",background:t.bg3,border:`1px solid ${t.border}`,borderRadius:10,padding:"11px 14px",color:t.text,fontSize:14,marginBottom:9};
+  async function submit(){
+    if(!email)return;
+    const leads=LS.get("leads",[]);
+    leads.push({name,email,date:new Date().toISOString()});
+    LS.set("leads",leads);
+    const b=LS.get("brand",{});
+    if(b.ejServiceId&&b.ejTemplateId&&b.ejPublicKey){
+      try{await fetch("https://api.emailjs.com/api/v1.0/email/send",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({service_id:b.ejServiceId,template_id:b.ejTemplateId,user_id:b.ejPublicKey,template_params:{name:name||"there",email,business:"ZENA AI"}})});}catch{}
+    }
+    setDone(true);
+  }
+  return(
+    <div className="modal-bg" onClick={onClose}>
+      <div className="float-in" style={{background:t.bg2,border:`1px solid ${ZENA.primary}40`,borderRadius:22,padding:28,maxWidth:340,width:"100%"}} onClick={e=>e.stopPropagation()}>
+        {!done?(
+          <>
+            <div style={{textAlign:"center",marginBottom:16}}>
+              <div style={{fontSize:36,marginBottom:8}}>🌹</div>
+              <div style={{fontFamily:"'Cormorant Garamond',serif",color:t.text,fontSize:22,fontWeight:700}}>Free AI Business Tips</div>
+              <p style={{color:t.muted,fontSize:13,marginTop:6,lineHeight:1.65}}>Join 2,000+ entrepreneurs getting weekly strategies to build their AI business empire.</p>
+            </div>
+            <input style={inp} placeholder="Your name" value={name} onChange={e=>setName(e.target.value)}/>
+            <input style={inp} type="email" placeholder="Email address" value={email} onChange={e=>setEmail(e.target.value)}/>
+            <button className="btn" onClick={submit} style={{width:"100%",background:`linear-gradient(135deg,${ZENA.primary3},${ZENA.primary})`,color:"#fff",padding:"13px",fontSize:14,fontWeight:700}}>Join the Empire →</button>
+            <button onClick={onClose} style={{width:"100%",background:"none",border:"none",color:t.muted,fontSize:12,marginTop:9,cursor:"pointer",fontFamily:"'DM Sans',sans-serif"}}>No thanks</button>
+          </>
+        ):(
+          <div style={{textAlign:"center",padding:"12px 0"}}>
+            <div style={{fontSize:48,marginBottom:10}}>✨</div>
+            <div style={{fontFamily:"'Cormorant Garamond',serif",color:t.text,fontSize:24,fontWeight:700,marginBottom:8}}>Welcome to the Empire!</div>
+            <p style={{color:t.muted,fontSize:13}}>Check your inbox. Your first AI strategy is on its way.</p>
+            <button className="btn" onClick={onClose} style={{marginTop:18,background:`linear-gradient(135deg,${ZENA.primary3},${ZENA.primary})`,color:"#fff",padding:"12px 28px",fontSize:14,fontWeight:700}}>Start Building →</button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ── PRICING MODAL ─────────────────────────────────────────────────────────────
+function PricingModal({onClose,dark}){
+  const t=th(dark);
+  const brand=LS.get("brand",{});
+  const plans=[
+    {name:"Starter",price:"297",period:"one-time",features:["1 AI tool of choice","48-hr turnaround","1 revision","PDF delivery"],featured:false},
+    {name:"Growth",price:"497",period:"one-time",features:["3 AI tools bundled","72-hr turnaround","2 revisions","30-min strategy call"],featured:true},
+    {name:"Premium",price:"997",period:"one-time",features:["All 23 AI tools","5-day delivery","Unlimited revisions","2 strategy calls","30-day support"],featured:false},
+    {name:"Retainer",price:"1,497",period:"/month",features:["Monthly ongoing service","Weekly deliverables","Priority 24hr response","Cancel anytime"],featured:false},
+  ];
+  function pay(p){
+    const link=brand.stripe||brand.paypal;
+    if(link)window.open(link,"_blank");
+    else alert("Add your Stripe or PayPal link in Settings → Payment to activate payments.");
+  }
+  return(
+    <div className="modal-bg" onClick={onClose}>
+      <div className="float-in" style={{background:t.bg2,border:`1px solid ${t.border}`,borderRadius:22,padding:22,maxWidth:460,width:"100%",maxHeight:"90vh",overflowY:"auto"}} onClick={e=>e.stopPropagation()}>
+        <div style={{textAlign:"center",marginBottom:18}}>
+          <ZenaLogo size={22}/>
+          <p style={{color:t.muted,fontSize:13,marginTop:6}}>Choose your plan · 100% satisfaction guaranteed</p>
+        </div>
+        <div style={{display:"flex",flexDirection:"column",gap:10}}>
+          {plans.map(p=>(
+            <div key={p.name} style={{background:t.bg3,border:`2px solid ${p.featured?ZENA.primary:t.border}`,borderRadius:16,padding:"15px 18px",position:"relative"}}>
+              {p.featured&&<div style={{position:"absolute",top:-10,left:16,background:`linear-gradient(135deg,${ZENA.primary3},${ZENA.primary})`,color:"#fff",fontSize:10,fontWeight:700,padding:"2px 12px",borderRadius:10,letterSpacing:1}}>MOST POPULAR</div>}
+              <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8}}>
+                <div><div style={{color:t.text,fontWeight:700,fontSize:15,fontFamily:"'Cormorant Garamond',serif"}}>{p.name}</div><div style={{color:t.muted,fontSize:11}}>{p.period}</div></div>
+                <div style={{fontFamily:"'Cormorant Garamond',serif",fontSize:28,fontWeight:700,background:`linear-gradient(135deg,${ZENA.primary3},${ZENA.primary2})`,WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent"}}>${p.price}</div>
+              </div>
+              <ul style={{listStyle:"none",marginBottom:10}}>{p.features.map(f=><li key={f} style={{color:t.muted,fontSize:12,padding:"2px 0",display:"flex",gap:7}}><span style={{color:ZENA.primary,fontWeight:700}}>✓</span>{f}</li>)}</ul>
+              <button className="btn" onClick={()=>pay(p)} style={{width:"100%",background:p.featured?`linear-gradient(135deg,${ZENA.primary3},${ZENA.primary})`:`${ZENA.primary}15`,border:`1px solid ${p.featured?"transparent":ZENA.primary+"33"}`,color:p.featured?"#fff":ZENA.primary,padding:"10px",fontSize:13,fontWeight:700}}>Get Started →</button>
+            </div>
+          ))}
+        </div>
+        <button onClick={onClose} style={{width:"100%",background:"none",border:"none",color:t.muted,fontSize:12,marginTop:12,cursor:"pointer",fontFamily:"'DM Sans',sans-serif"}}>Close</button>
+      </div>
+    </div>
+  );
+}
+
+// ── PROJECT TRACKER ───────────────────────────────────────────────────────────
+function ProjectTracker({onBack,dark}){
+  const t=th(dark);
+  const [projects,setProjects]=useState(()=>LS.get("projects",[]));
+  const [showAdd,setShowAdd]=useState(false);
+  const [form,setForm]=useState({client:"",service:"Business Plan",price:"",deadline:"",notes:""});
+  const inp={width:"100%",background:t.bg3,border:`1px solid ${t.border}`,borderRadius:9,padding:"9px 12px",color:t.text,fontSize:13,marginBottom:8};
+  function save(){
+    if(!form.client)return;
+    const p=[...projects,{id:Date.now(),...form,status:"Not Started",created:new Date().toLocaleDateString()}];
+    setProjects(p);LS.set("projects",p);setShowAdd(false);setForm({client:"",service:"Business Plan",price:"",deadline:"",notes:""});
+  }
+  function updateStatus(id,status){const p=projects.map(x=>x.id===id?{...x,status}:x);setProjects(p);LS.set("projects",p);}
+  function remove(id){if(!confirm("Delete this project?"))return;const p=projects.filter(x=>x.id!==id);setProjects(p);LS.set("projects",p);}
+  return(
+    <div style={{minHeight:"100vh",background:t.bg}}>
+      <div style={{padding:"12px 14px",borderBottom:`1px solid ${t.border}`,background:t.bg2,display:"flex",alignItems:"center",gap:9}}>
+        <button onClick={onBack} style={{background:"none",border:`1px solid ${t.border}`,color:t.muted,borderRadius:9,padding:"5px 10px",cursor:"pointer",fontSize:12}}>← Back</button>
+        <div style={{flex:1}}><div style={{color:t.text,fontWeight:700,fontSize:14,fontFamily:"'Cormorant Garamond',serif"}}>Project Tracker</div><div style={{color:ZENA.primary,fontSize:10}}>Track all your client projects</div></div>
+        <button className="btn" onClick={()=>setShowAdd(true)} style={{background:`linear-gradient(135deg,${ZENA.primary3},${ZENA.primary})`,color:"#fff",padding:"7px 14px",fontSize:12,fontWeight:700}}>+ New Project</button>
+      </div>
+      {showAdd&&(
+        <div className="modal-bg" onClick={()=>setShowAdd(false)}>
+          <div className="float-in" style={{background:t.bg2,border:`1px solid ${ZENA.primary}30`,borderRadius:20,padding:24,maxWidth:380,width:"100%"}} onClick={e=>e.stopPropagation()}>
+            <div style={{fontFamily:"'Cormorant Garamond',serif",color:t.text,fontSize:20,fontWeight:700,marginBottom:14}}>Add New Project</div>
+            {[["Client Name","client","Jane's Bakery"],["Price","price","$997"]].map(([l,k,ph])=>(
+              <div key={k}><label style={{fontSize:10,color:t.muted,fontWeight:600,letterSpacing:1,textTransform:"uppercase",display:"block",marginBottom:3}}>{l}</label><input style={inp} placeholder={ph} value={form[k]} onChange={e=>setForm(p=>({...p,[k]:e.target.value}))}/></div>
+            ))}
+            <label style={{fontSize:10,color:t.muted,fontWeight:600,letterSpacing:1,textTransform:"uppercase",display:"block",marginBottom:3}}>Deadline</label>
+            <input style={inp} type="date" value={form.deadline} onChange={e=>setForm(p=>({...p,deadline:e.target.value}))}/>
+            <label style={{fontSize:10,color:t.muted,fontWeight:600,letterSpacing:1,textTransform:"uppercase",display:"block",marginBottom:3}}>Service</label>
+            <select style={inp} value={form.service} onChange={e=>setForm(p=>({...p,service:e.target.value}))}>
+              {["Business Plan","Brand Strategy","Cold Email Sequence","Sales System","Content Package","SEO Strategy","Social Media","Market Research","YouTube Scripts","Press Release","Custom"].map(s=><option key={s}>{s}</option>)}
+            </select>
+            <label style={{fontSize:10,color:t.muted,fontWeight:600,letterSpacing:1,textTransform:"uppercase",display:"block",marginBottom:3}}>Notes</label>
+            <textarea style={{...inp,resize:"none",height:55}} value={form.notes} onChange={e=>setForm(p=>({...p,notes:e.target.value}))} placeholder="Any important details..."/>
+            <div style={{display:"flex",gap:9}}>
+              <button className="btn" onClick={save} style={{flex:1,background:`linear-gradient(135deg,${ZENA.primary3},${ZENA.primary})`,color:"#fff",padding:"11px",fontSize:13,fontWeight:700}}>Add Project</button>
+              <button className="btn" onClick={()=>setShowAdd(false)} style={{flex:1,background:t.bg3,border:`1px solid ${t.border}`,color:t.muted,padding:"11px",fontSize:13}}>Cancel</button>
+            </div>
+          </div>
+        </div>
+      )}
+      <div style={{maxWidth:540,margin:"0 auto",padding:"18px 14px"}}>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:8,marginBottom:16}}>
+          {STATUSES.map(s=>{const count=projects.filter(p=>p.status===s).length;return(
+            <div key={s} style={{background:t.bg2,border:`1px solid ${STATUS_COLORS[s]}30`,borderRadius:12,padding:"12px 8px",textAlign:"center"}}>
+              <div style={{color:STATUS_COLORS[s],fontFamily:"'Cormorant Garamond',serif",fontSize:22,fontWeight:700}}>{count}</div>
+              <div style={{color:t.muted,fontSize:10,marginTop:2,lineHeight:1.3}}>{s}</div>
+            </div>
+          );})}
+        </div>
+        {projects.length===0?(
+          <div style={{textAlign:"center",padding:"40px 20px"}}>
+            <div style={{fontSize:44,marginBottom:10}}>📁</div>
+            <div style={{color:t.text,fontFamily:"'Cormorant Garamond',serif",fontSize:20,marginBottom:8}}>No Projects Yet</div>
+            <div style={{color:t.muted,fontSize:13,marginBottom:18}}>Add your first client project to start tracking</div>
+            <button className="btn" onClick={()=>setShowAdd(true)} style={{background:`linear-gradient(135deg,${ZENA.primary3},${ZENA.primary})`,color:"#fff",padding:"12px 24px",fontSize:14,fontWeight:700}}>+ Add First Project</button>
+          </div>
+        ):(
+          <div style={{display:"flex",flexDirection:"column",gap:10}}>
+            {projects.map(p=>(
+              <div key={p.id} style={{background:t.bg2,border:`1px solid ${STATUS_COLORS[p.status]}30`,borderRadius:16,padding:"15px"}}>
+                <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:7}}>
+                  <div><div style={{color:t.text,fontWeight:700,fontSize:14,fontFamily:"'Cormorant Garamond',serif"}}>{p.client}</div><div style={{color:t.muted,fontSize:11}}>{p.service}{p.price?` · ${p.price}`:""}{p.deadline?` · Due: ${p.deadline}`:""}</div></div>
+                  <button onClick={()=>remove(p.id)} style={{background:"#ff6a6a18",border:"1px solid #ff6a6a25",borderRadius:7,padding:"4px 9px",color:"#ff6a6a",cursor:"pointer",fontSize:12}}>×</button>
+                </div>
+                {p.notes&&<div style={{color:t.muted,fontSize:12,marginBottom:9,fontStyle:"italic"}}>{p.notes}</div>}
+                <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
+                  {STATUSES.map(s=><button key={s} onClick={()=>updateStatus(p.id,s)} style={{background:p.status===s?STATUS_COLORS[s]:"transparent",border:`1px solid ${STATUS_COLORS[s]}44`,borderRadius:8,padding:"4px 10px",color:p.status===s?"#000":STATUS_COLORS[s],fontSize:11,fontWeight:p.status===s?700:400,cursor:"pointer",fontFamily:"'DM Sans',sans-serif",transition:"all 0.15s"}}>{s}</button>)}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ── INVOICE ───────────────────────────────────────────────────────────────────
+function InvoiceScreen({onBack,dark}){
+  const t=th(dark);
+  const [form,setForm]=useState({from:"ZENA AI",fromEmail:"hello@usezena.com",to:"",toEmail:"",no:"INV-001",date:new Date().toISOString().split("T")[0],due:"",cur:"USD",items:[{desc:"",qty:1,price:""}],notes:"Thank you for choosing ZENA AI. We look forward to working with you again!"});
+  const set=(k,v)=>setForm(p=>({...p,[k]:v}));
+  const setI=(i,k,v)=>setForm(p=>({...p,items:p.items.map((it,x)=>x===i?{...it,[k]:v}:it)}));
+  const total=form.items.reduce((s,it)=>s+(parseFloat(it.price||0)*parseFloat(it.qty||0)),0).toFixed(2);
+  const inp={width:"100%",background:t.bg3,border:`1px solid ${t.border}`,borderRadius:9,padding:"9px 11px",color:t.text,fontSize:13};
+  function print(){
+    const w=window.open("","_blank");
+    w.document.write(`<!DOCTYPE html><html><head><title>Invoice ${form.no}</title><style>body{font-family:'Georgia',serif;max-width:680px;margin:40px auto;color:#1a0a0e;padding:0 24px;}h1{font-size:32px;color:${ZENA.primary};font-style:italic;letter-spacing:-1px;}table{width:100%;border-collapse:collapse;margin:16px 0;}th{background:#fdf6f5;padding:9px;text-align:left;font-size:12px;border-bottom:2px solid ${ZENA.primary};}td{padding:9px;font-size:13px;border-bottom:1px solid #f0e0dc;}.total{text-align:right;font-size:20px;font-weight:700;color:${ZENA.primary};}.meta{display:flex;justify-content:space-between;margin:20px 0;font-size:13px;}.footer{text-align:center;font-size:11px;color:#9a7070;margin-top:32px;font-style:italic;}</style></head><body><h1>ZENA AI</h1><div style="font-size:11px;color:#9a7070;margin-bottom:16px;">usezena.com</div><div class="meta"><div><strong>${form.from}</strong><br/>${form.fromEmail}</div><div style="text-align:right"><strong>INVOICE</strong> ${form.no}<br/><strong>Date:</strong> ${form.date}${form.due?`<br/><strong>Due:</strong> ${form.due}`:""}</div></div><div style="font-size:13px;margin-bottom:16px;"><strong>Bill To:</strong><br/>${form.to}<br/>${form.toEmail}</div><table><tr><th>Description</th><th>Qty</th><th>Price</th><th>Total</th></tr>${form.items.map(it=>`<tr><td>${it.desc}</td><td>${it.qty}</td><td>${form.cur} ${parseFloat(it.price||0).toFixed(2)}</td><td>${form.cur} ${(it.qty*parseFloat(it.price||0)).toFixed(2)}</td></tr>`).join("")}</table><div class="total">TOTAL: ${form.cur} ${total}</div>${form.notes?`<div style="font-size:12px;color:#9a7070;border-top:1px solid #f0e0dc;padding-top:14px;margin-top:18px;">${form.notes}</div>`:""}<div class="footer">Powered by ZENA AI · usezena.com</div></body></html>`);
+    w.document.close();w.print();
+  }
+  return(
+    <div style={{minHeight:"100vh",background:t.bg}}>
+      <div style={{padding:"12px 14px",borderBottom:`1px solid ${t.border}`,background:t.bg2,display:"flex",alignItems:"center",gap:9}}>
+        <button onClick={onBack} style={{background:"none",border:`1px solid ${t.border}`,color:t.muted,borderRadius:9,padding:"5px 10px",cursor:"pointer",fontSize:12}}>← Back</button>
+        <div style={{flex:1}}><div style={{color:t.text,fontWeight:700,fontSize:14,fontFamily:"'Cormorant Garamond',serif"}}>Invoice Generator</div><div style={{color:ZENA.primary,fontSize:10}}>Create & print professional invoices</div></div>
+        <button className="btn" onClick={print} style={{background:`linear-gradient(135deg,${ZENA.primary3},${ZENA.primary})`,color:"#fff",padding:"7px 14px",fontSize:12,fontWeight:700}}>🖨️ Print PDF</button>
+      </div>
+      <div style={{maxWidth:580,margin:"0 auto",padding:"18px 14px"}}>
+        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:9,marginBottom:10}}>
+          {[["Business Name","from"],["Email","fromEmail"],["Client Name","to"],["Client Email","toEmail"],["Invoice #","no"]].map(([l,k])=>(
+            <div key={k}><label style={{fontSize:10,color:t.muted,fontWeight:600,letterSpacing:1,textTransform:"uppercase",display:"block",marginBottom:3}}>{l}</label><input style={inp} value={form[k]} onChange={e=>set(k,e.target.value)}/></div>
+          ))}
+          <div><label style={{fontSize:10,color:t.muted,fontWeight:600,letterSpacing:1,textTransform:"uppercase",display:"block",marginBottom:3}}>Currency</label><select style={inp} value={form.cur} onChange={e=>set("cur",e.target.value)}>{["USD","EUR","GBP","CAD","AUD","NGN","ZAR","INR","JPY","AED"].map(c=><option key={c}>{c}</option>)}</select></div>
+          <div><label style={{fontSize:10,color:t.muted,fontWeight:600,letterSpacing:1,textTransform:"uppercase",display:"block",marginBottom:3}}>Date</label><input style={inp} type="date" value={form.date} onChange={e=>set("date",e.target.value)}/></div>
+          <div><label style={{fontSize:10,color:t.muted,fontWeight:600,letterSpacing:1,textTransform:"uppercase",display:"block",marginBottom:3}}>Due Date</label><input style={inp} type="date" value={form.due} onChange={e=>set("due",e.target.value)}/></div>
+        </div>
+        <div style={{marginBottom:10}}>
+          <div style={{display:"flex",justifyContent:"space-between",marginBottom:7}}>
+            <label style={{fontSize:10,color:t.muted,fontWeight:600,letterSpacing:1,textTransform:"uppercase"}}>Line Items</label>
+            <button className="btn" onClick={()=>setForm(p=>({...p,items:[...p.items,{desc:"",qty:1,price:""}]}))} style={{background:`${ZENA.primary}18`,border:`1px solid ${ZENA.primary}30`,color:ZENA.primary,padding:"4px 11px",fontSize:11}}>+ Add</button>
+          </div>
+          {form.items.map((item,i)=>(
+            <div key={i} style={{display:"grid",gridTemplateColumns:"1fr 50px 80px 26px",gap:6,marginBottom:6,alignItems:"center"}}>
+              <input style={inp} placeholder="Description" value={item.desc} onChange={e=>setI(i,"desc",e.target.value)}/>
+              <input style={inp} type="number" placeholder="Qty" value={item.qty} onChange={e=>setI(i,"qty",e.target.value)} min="1"/>
+              <input style={inp} type="number" placeholder="Price" value={item.price} onChange={e=>setI(i,"price",e.target.value)} min="0"/>
+              <button onClick={()=>setForm(p=>({...p,items:p.items.filter((_,x)=>x!==i)}))} style={{background:"#ff6a6a15",border:"1px solid #ff6a6a22",borderRadius:7,padding:"5px",color:"#ff6a6a",cursor:"pointer",fontSize:13}}>×</button>
+            </div>
+          ))}
+          <div style={{textAlign:"right",background:`linear-gradient(135deg,${ZENA.primary3},${ZENA.primary2})`,WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent",fontSize:18,fontWeight:700,marginTop:6,fontFamily:"'Cormorant Garamond',serif"}}>Total: {form.cur} {total}</div>
+        </div>
+        <label style={{fontSize:10,color:t.muted,fontWeight:600,letterSpacing:1,textTransform:"uppercase",display:"block",marginBottom:3}}>Notes / Payment Terms</label>
+        <textarea style={{...inp,resize:"none",height:60,width:"100%",marginBottom:14}} value={form.notes} onChange={e=>set("notes",e.target.value)}/>
+        <button className="btn" onClick={print} style={{width:"100%",background:`linear-gradient(135deg,${ZENA.primary3},${ZENA.primary},${ZENA.primary2})`,color:"#fff",padding:"13px",fontSize:14,fontWeight:700}}>🖨️ Print Invoice / Save as PDF</button>
+      </div>
+    </div>
+  );
+}
+
+// ── PROPOSAL ──────────────────────────────────────────────────────────────────
+function ProposalScreen({onBack,dark,language}){
+  const t=th(dark);
+  const [form,setForm]=useState({biz:"ZENA AI",client:"",service:"Business Plan",problem:"",solution:"",deliverables:"",timeline:"5 business days",price:"997",cur:"USD"});
+  const [proposal,setProposal]=useState("");
+  const [loading,setLoading]=useState(false);
+  const set=(k,v)=>setForm(p=>({...p,[k]:v}));
+  const inp={width:"100%",background:t.bg3,border:`1px solid ${t.border}`,borderRadius:9,padding:"9px 11px",color:t.text,fontSize:13,marginBottom:8};
+  const lang=LANGS.find(l=>l.code===language)?.label||"English";
+  async function gen(){
+    setLoading(true);setProposal("");
+    try{
+      const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,messages:[{role:"user",content:`Write a professional business proposal in ${lang}.\nBusiness: ${form.biz}\nClient: ${form.client}\nService: ${form.service}\nProblem: ${form.problem}\nSolution: ${form.solution}\nDeliverables: ${form.deliverables}\nTimeline: ${form.timeline}\nInvestment: ${form.cur} ${form.price}\n\nInclude: Executive Summary, Understanding the Challenge, Proposed Solution, Deliverables, Timeline, Investment, Why Choose Us, Next Steps. Use the client's name throughout. Be persuasive and professional.`}]})});
+      const data=await res.json();
+      setProposal(data.content?.map(b=>b.text||"").join("")||"Error generating.");
+    }catch{setProposal("Connection error. Please try again.");}
+    setLoading(false);
+  }
+  function dl(){const b=new Blob([proposal],{type:"text/plain"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="zena-proposal.txt";a.click();}
+  return(
+    <div style={{minHeight:"100vh",background:t.bg}}>
+      <div style={{padding:"12px 14px",borderBottom:`1px solid ${t.border}`,background:t.bg2,display:"flex",alignItems:"center",gap:9}}>
+        <button onClick={onBack} style={{background:"none",border:`1px solid ${t.border}`,color:t.muted,borderRadius:9,padding:"5px 10px",cursor:"pointer",fontSize:12}}>← Back</button>
+        <div style={{flex:1}}><div style={{color:t.text,fontWeight:700,fontSize:14,fontFamily:"'Cormorant Garamond',serif"}}>Proposal Builder</div><div style={{color:ZENA.primary,fontSize:10}}>AI-written client proposals in seconds</div></div>
+        {proposal&&<button className="btn" onClick={dl} style={{background:`${ZENA.primary}18`,border:`1px solid ${ZENA.primary}30`,color:ZENA.primary,padding:"7px 12px",fontSize:11,fontWeight:600}}>⬇ Export</button>}
+      </div>
+      <div style={{maxWidth:580,margin:"0 auto",padding:"18px 14px"}}>
+        {!proposal?(
+          <>
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:9,marginBottom:4}}>
+              {[["Your Business","biz"],["Client Name","client"]].map(([l,k])=>(
+                <div key={k}><label style={{fontSize:10,color:t.muted,fontWeight:600,letterSpacing:1,textTransform:"uppercase",display:"block",marginBottom:3}}>{l}</label><input style={inp} value={form[k]} onChange={e=>set(k,e.target.value)}/></div>
+              ))}
+              <div><label style={{fontSize:10,color:t.muted,fontWeight:600,letterSpacing:1,textTransform:"uppercase",display:"block",marginBottom:3}}>Service</label><select style={inp} value={form.service} onChange={e=>set("service",e.target.value)}>{["Business Plan","Brand Strategy","Cold Email","Sales System","Content Package","Website","SEO","Social Media","Market Research","YouTube Scripts","Press Release","Custom"].map(s=><option key={s}>{s}</option>)}</select></div>
+              <div><label style={{fontSize:10,color:t.muted,fontWeight:600,letterSpacing:1,textTransform:"uppercase",display:"block",marginBottom:3}}>Investment</label><input style={inp} value={form.price} onChange={e=>set("price",e.target.value)}/></div>
+              <div><label style={{fontSize:10,color:t.muted,fontWeight:600,letterSpacing:1,textTransform:"uppercase",display:"block",marginBottom:3}}>Currency</label><select style={inp} value={form.cur} onChange={e=>set("cur",e.target.value)}>{["USD","EUR","GBP","CAD","AUD","NGN","ZAR","INR"].map(c=><option key={c}>{c}</option>)}</select></div>
+              <div><label style={{fontSize:10,color:t.muted,fontWeight:600,letterSpacing:1,textTransform:"uppercase",display:"block",marginBottom:3}}>Timeline</label><input style={inp} value={form.timeline} onChange={e=>set("timeline",e.target.value)}/></div>
+            </div>
+            {[["Client's Main Challenge","problem","e.g. Struggling to attract investors without a formal business plan"],["Your Solution","solution","e.g. A complete investor-ready business plan with financial projections"],["Key Deliverables","deliverables","e.g. 15-page plan, financial model, executive summary"]].map(([l,k,ph])=>(
+              <div key={k}><label style={{fontSize:10,color:t.muted,fontWeight:600,letterSpacing:1,textTransform:"uppercase",display:"block",marginBottom:3}}>{l}</label><textarea style={{...inp,resize:"none",height:58}} placeholder={ph} value={form[k]} onChange={e=>set(k,e.target.value)}/></div>
+            ))}
+            <button className="btn" onClick={gen} disabled={loading||!form.client||!form.problem} style={{width:"100%",marginTop:4,background:loading||!form.client||!form.problem?t.bg3:`linear-gradient(135deg,${ZENA.primary3},${ZENA.primary})`,color:loading||!form.client||!form.problem?t.muted:"#fff",padding:"13px",fontSize:14,fontWeight:700,display:"flex",alignItems:"center",justifyContent:"center",gap:9,border:loading||!form.client||!form.problem?`1px solid ${t.border}`:"none"}}>
+              {loading?<><div className="sp"/><span>Generating proposal...</span></>:"✨ Generate Proposal"}
+            </button>
+          </>
+        ):(
+          <>
+            <div style={{background:t.bg2,border:`1px solid ${t.border}`,borderRadius:16,padding:18,marginBottom:12,whiteSpace:"pre-wrap",fontSize:13,lineHeight:1.8,color:t.text}}>{proposal}</div>
+            <div style={{display:"flex",gap:9}}>
+              <button className="btn" onClick={dl} style={{flex:1,background:`linear-gradient(135deg,${ZENA.primary3},${ZENA.primary})`,color:"#fff",padding:"12px",fontSize:13,fontWeight:700}}>⬇ Download</button>
+              <button className="btn" onClick={()=>setProposal("")} style={{flex:1,background:t.bg3,border:`1px solid ${t.border}`,color:t.muted,padding:"12px",fontSize:13}}>← New Proposal</button>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ── ANALYTICS ─────────────────────────────────────────────────────────────────
+function Dashboard({onBack,dark}){
+  const t=th(dark);
+  const usage=LS.get("usage",{});
+  const leads=LS.get("leads",[]);
+  const projects=LS.get("projects",[]);
+  const total=Object.values(usage).reduce((s,v)=>s+v,0);
+  const top=TOOLS.map(x=>({...x,count:usage[x.id]||0})).sort((a,b)=>b.count-a.count).slice(0,6);
+  const rev=projects.reduce((s,p)=>s+(parseFloat((p.price||"").replace(/[^0-9.]/g,""))||0),0);
+  function exportData(){const d={leads:LS.get("leads",[]),projects:LS.get("projects",[]),usage:LS.get("usage",{}),exported:new Date().toISOString()};const b=new Blob([JSON.stringify(d,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="zena-backup.json";a.click();}
+  function importData(){const inp=document.createElement("input");inp.type="file";inp.accept=".json";inp.onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{const d=JSON.parse(ev.target.result);if(d.leads)LS.set("leads",d.leads);if(d.projects)LS.set("projects",d.projects);if(d.usage)LS.set("usage",d.usage);alert("Data imported! Refresh to see changes.");}catch{alert("Invalid file.");}};r.readAsText(f);};inp.click();}
+  return(
+    <div style={{minHeight:"100vh",background:t.bg}}>
+      <div style={{padding:"12px 14px",borderBottom:`1px solid ${t.border}`,background:t.bg2,display:"flex",alignItems:"center",gap:9}}>
+        <button onClick={onBack} style={{background:"none",border:`1px solid ${t.border}`,color:t.muted,borderRadius:9,padding:"5px 10px",cursor:"pointer",fontSize:12}}>← Back</button>
+        <div style={{flex:1}}><div style={{color:t.text,fontWeight:700,fontSize:14,fontFamily:"'Cormorant Garamond',serif"}}>Analytics Dashboard</div><div style={{color:ZENA.primary,fontSize:10}}>Your empire at a glance</div></div>
+        <div style={{display:"flex",gap:6}}>
+          <button className="btn" onClick={exportData} style={{background:`${ZENA.primary}18`,border:`1px solid ${ZENA.primary}28`,color:ZENA.primary,padding:"6px 10px",fontSize:11}}>⬇ Backup</button>
+          <button className="btn" onClick={importData} style={{background:`${ZENA.primary}18`,border:`1px solid ${ZENA.primary}28`,color:ZENA.primary,padding:"6px 10px",fontSize:11}}>⬆ Restore</button>
+        </div>
+      </div>
+      <div style={{maxWidth:540,margin:"0 auto",padding:"18px 14px"}}>
+        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10,marginBottom:14}}>
+          {[["🛠️","Tool Sessions",total],["📧","Leads Captured",leads.length],["📁","Projects",projects.length],["💰","Pipeline",`$${rev.toLocaleString()}`]].map(([icon,label,val])=>(
+            <div key={label} style={{background:t.bg2,border:`1px solid ${ZENA.primary}20`,borderRadius:14,padding:"16px",textAlign:"center"}}>
+              <div style={{fontSize:22,marginBottom:3}}>{icon}</div>
+              <div style={{fontFamily:"'Cormorant Garamond',serif",fontSize:26,fontWeight:700,background:`linear-gradient(135deg,${ZENA.primary3},${ZENA.primary2})`,WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent",lineHeight:1}}>{val}</div>
+              <div style={{color:t.muted,fontSize:11,marginTop:3}}>{label}</div>
+            </div>
+          ))}
+        </div>
+        <div style={{background:t.bg2,border:`1px solid ${t.border}`,borderRadius:14,padding:16,marginBottom:12}}>
+          <div style={{fontFamily:"'Cormorant Garamond',serif",color:t.text,fontSize:16,fontWeight:700,marginBottom:12}}>🏆 Most Used Tools</div>
+          {top.map(tool=>(
+            <div key={tool.id} style={{display:"flex",alignItems:"center",gap:9,marginBottom:9}}>
+              <span style={{fontSize:15,width:20,textAlign:"center"}}>{tool.icon}</span>
+              <div style={{flex:1}}>
+                <div style={{color:t.text,fontSize:12,fontWeight:500,marginBottom:3}}>{tool.label}</div>
+                <div style={{height:4,background:t.bg3,borderRadius:3,overflow:"hidden"}}>
+                  <div style={{height:"100%",background:`linear-gradient(90deg,${ZENA.primary3},${ZENA.primary})`,borderRadius:3,width:total>0?`${Math.max(4,(tool.count/Math.max(...top.map(x=>x.count),1))*100)}%`:"4%",transition:"width 0.5s"}}/>
+                </div>
+              </div>
+              <span style={{color:ZENA.primary,fontSize:13,fontWeight:700,minWidth:20}}>{tool.count}</span>
+            </div>
+          ))}
+          {total===0&&<div style={{color:t.muted,fontSize:13,textAlign:"center",padding:"8px 0"}}>Start using tools to see usage stats</div>}
+        </div>
+        <div style={{background:t.bg2,border:`1px solid ${t.border}`,borderRadius:14,padding:16,marginBottom:12}}>
+          <div style={{fontFamily:"'Cormorant Garamond',serif",color:t.text,fontSize:16,fontWeight:700,marginBottom:12}}>📧 Leads ({leads.length})</div>
+          {leads.length===0?<div style={{color:t.muted,fontSize:13}}>No leads yet. Share ZENA AI to start capturing emails!</div>:
+            leads.slice(-10).reverse().map((l,i)=>(
+              <div key={i} style={{display:"flex",justifyContent:"space-between",padding:"7px 0",borderBottom:`1px solid ${t.border}`,fontSize:12}}>
+                <div><div style={{color:t.text,fontWeight:500}}>{l.name||"Anonymous"}</div><div style={{color:t.muted,fontSize:11}}>{l.email}</div></div>
+                <div style={{color:t.muted,fontSize:11}}>{new Date(l.date).toLocaleDateString()}</div>
+              </div>
+            ))}
+          {leads.length>0&&<button className="btn" onClick={()=>{const csv="Name,Email,Date\n"+leads.map(l=>`${l.name||""},${l.email},${l.date}`).join("\n");const b=new Blob([csv],{type:"text/csv"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="zena-leads.csv";a.click();}} style={{marginTop:10,background:`linear-gradient(135deg,${ZENA.primary3},${ZENA.primary})`,color:"#fff",padding:"8px 14px",fontSize:12,fontWeight:700}}>⬇ Export CSV</button>}
+        </div>
+        <div style={{background:t.bg2,border:`1px solid ${t.border}`,borderRadius:14,padding:16}}>
+          <div style={{fontFamily:"'Cormorant Garamond',serif",color:t.text,fontSize:16,fontWeight:700,marginBottom:6}}>🔄 Cross-Device Sync</div>
+          <p style={{color:t.muted,fontSize:12,lineHeight:1.65,marginBottom:12}}>Export your data as a backup and import it on any device to keep everything in sync.</p>
+          <div style={{display:"flex",gap:9}}>
+            <button className="btn" onClick={exportData} style={{flex:1,background:`linear-gradient(135deg,${ZENA.primary3},${ZENA.primary})`,color:"#fff",padding:"10px",fontSize:13,fontWeight:700}}>⬇ Export Backup</button>
+            <button className="btn" onClick={importData} style={{flex:1,background:t.bg3,border:`1px solid ${t.border}`,color:t.muted,padding:"10px",fontSize:13}}>⬆ Import Backup</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── SETTINGS ──────────────────────────────────────────────────────────────────
+function SettingsScreen({onBack,dark,toggleDark,language,setLanguage,brand,setBrand,session,onLogout}){
+  const t=th(dark);
+  const [local,setLocal]=useState({...brand});
+  const [tab,setTab]=useState("brand");
+  const [customTestis,setCustomTestis]=useState(()=>LS.get("customTestimonials",[]));
+  const [newTesti,setNewTesti]=useState({name:"",role:"",text:""});
+  const inp={width:"100%",background:t.bg3,border:`1px solid ${t.border}`,borderRadius:9,padding:"9px 11px",color:t.text,fontSize:13,marginBottom:8};
+  function save(){setBrand(local);LS.set("brand",local);alert("Settings saved!");}
+  const refLink=`${window.location.href.split("?")[0]}?ref=${(local.name||"zena").replace(/\s/g,"-").toLowerCase()}`;
+  function addTesti(){
+    if(!newTesti.name||!newTesti.text)return;
+    const list=[...customTestis,{...newTesti,avatar:newTesti.name.slice(0,2).toUpperCase(),color:ZENA.primary}];
+    setCustomTestis(list);LS.set("customTestimonials",list);setNewTesti({name:"",role:"",text:""});
+  }
+  const TABS=["brand","payment","language","testimonials","emailjs","account"];
+  return(
+    <div style={{minHeight:"100vh",background:t.bg}}>
+      <div style={{padding:"12px 14px",borderBottom:`1px solid ${t.border}`,background:t.bg2,display:"flex",alignItems:"center",gap:9}}>
+        <button onClick={onBack} style={{background:"none",border:`1px solid ${t.border}`,color:t.muted,borderRadius:9,padding:"5px 10px",cursor:"pointer",fontSize:12}}>← Back</button>
+        <div style={{flex:1}}><div style={{color:t.text,fontWeight:700,fontSize:14,fontFamily:"'Cormorant Garamond',serif"}}>Settings</div><div style={{color:ZENA.primary,fontSize:10}}>Customize your ZENA AI empire</div></div>
+        <button className="btn" onClick={save} style={{background:`linear-gradient(135deg,${ZENA.primary3},${ZENA.primary})`,color:"#fff",padding:"7px 14px",fontSize:12,fontWeight:700}}>Save</button>
+      </div>
+      <div style={{overflowX:"auto",padding:"10px 14px 0",borderBottom:`1px solid ${t.border}`,background:t.bg2}}>
+        <div style={{display:"flex",gap:6,minWidth:"max-content",paddingBottom:8}}>
+          {TABS.map(s=><button key={s} onClick={()=>setTab(s)} style={{padding:"7px 14px",borderRadius:9,border:`1px solid ${tab===s?ZENA.primary:t.border}`,background:tab===s?`${ZENA.primary}18`:"transparent",color:tab===s?ZENA.primary:t.muted,fontSize:12,fontWeight:tab===s?700:400,cursor:"pointer",fontFamily:"'DM Sans',sans-serif",whiteSpace:"nowrap"}}>{s.charAt(0).toUpperCase()+s.slice(1)}</button>)}
+        </div>
+      </div>
+      <div style={{maxWidth:540,margin:"0 auto",padding:"18px 14px"}}>
+        {tab==="brand"&&(
+          <div style={{background:t.bg2,border:`1px solid ${t.border}`,borderRadius:16,padding:18}}>
+            <div style={{fontFamily:"'Cormorant Garamond',serif",color:t.text,fontSize:17,fontWeight:700,marginBottom:14}}>🏷️ White-Label Branding</div>
+            <button className="btn" onClick={toggleDark} style={{width:"100%",background:t.bg3,border:`1px solid ${t.border}`,color:t.text,padding:"11px 14px",fontSize:13,textAlign:"left",display:"flex",justifyContent:"space-between",marginBottom:12}}>
+              <span>{dark?"🌙 Dark Mode":"☀️ Light Mode"}</span><span style={{color:ZENA.primary}}>Toggle →</span>
+            </button>
+            {[["Brand Name","name","ZENA AI"],["Tagline","tagline","Your AI Business Empire, In One Place."],["WhatsApp Number","whatsapp","+1234567890"],["Booking Link","calendly","https://calendly.com/yourname"]].map(([l,k,ph])=>(
+              <div key={k}><label style={{fontSize:10,color:t.muted,fontWeight:600,letterSpacing:1,textTransform:"uppercase",display:"block",marginBottom:3}}>{l}</label><input style={inp} placeholder={ph} value={local[k]||""} onChange={e=>setLocal(p=>({...p,[k]:e.target.value}))}/></div>
+            ))}
+            <div style={{marginTop:12,background:t.bg3,border:`1px solid ${ZENA.primary}20`,borderRadius:12,padding:14}}>
+              <div style={{color:t.text,fontSize:13,fontWeight:600,marginBottom:6}}>🤝 Your Referral Link</div>
+              <div style={{color:t.muted,fontSize:11,wordBreak:"break-all",marginBottom:8}}>{refLink}</div>
+              <button className="btn" onClick={()=>navigator.clipboard.writeText(refLink)} style={{background:`${ZENA.primary}18`,border:`1px solid ${ZENA.primary}28`,color:ZENA.primary,padding:"8px 14px",fontSize:12,fontWeight:600,width:"100%"}}>📋 Copy Referral Link</button>
+            </div>
+          </div>
+        )}
+        {tab==="payment"&&(
+          <div style={{background:t.bg2,border:`1px solid ${t.border}`,borderRadius:16,padding:18}}>
+            <div style={{fontFamily:"'Cormorant Garamond',serif",color:t.text,fontSize:17,fontWeight:700,marginBottom:8}}>💳 Payment Links</div>
+            <p style={{color:t.muted,fontSize:12,marginBottom:14,lineHeight:1.65}}>Add your payment links. Buttons will appear in the nav so clients can pay you instantly.</p>
+            {[["PayPal.me Link","paypal","https://paypal.me/yourname"],["Stripe Payment Link","stripe","https://buy.stripe.com/yourlink"],["Bank / Other Info","bank","Your bank details or Wise account"]].map(([l,k,ph])=>(
+              <div key={k}><label style={{fontSize:10,color:t.muted,fontWeight:600,letterSpacing:1,textTransform:"uppercase",display:"block",marginBottom:3}}>{l}</label><input style={inp} placeholder={ph} value={local[k]||""} onChange={e=>setLocal(p=>({...p,[k]:e.target.value}))}/></div>
+            ))}
+            <div style={{background:`${ZENA.primary}10`,border:`1px solid ${ZENA.primary}22`,borderRadius:10,padding:14,marginTop:4}}>
+              <div style={{color:ZENA.primary,fontSize:12,fontWeight:600,marginBottom:4}}>💡 Pro Tip</div>
+              <div style={{color:t.muted,fontSize:12,lineHeight:1.65}}>Create a <strong style={{color:t.text}}>Stripe Payment Link</strong> for each pricing tier. Paste the URL here. Clients click → pay → you get notified instantly. No code needed.</div>
+            </div>
+          </div>
+        )}
+        {tab==="language"&&(
+          <div style={{background:t.bg2,border:`1px solid ${t.border}`,borderRadius:16,padding:18}}>
+            <div style={{fontFamily:"'Cormorant Garamond',serif",color:t.text,fontSize:17,fontWeight:700,marginBottom:14}}>🌍 Response Language</div>
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:9}}>
+              {LANGS.map(l=><button key={l.code} onClick={()=>setLanguage(l.code)} style={{background:language===l.code?`linear-gradient(135deg,${ZENA.primary3},${ZENA.primary})`:t.bg3,border:`1px solid ${language===l.code?ZENA.primary:t.border}`,borderRadius:11,padding:"12px",color:language===l.code?"#fff":t.text,fontWeight:language===l.code?700:400,cursor:"pointer",fontSize:14,fontFamily:"'DM Sans',sans-serif",transition:"all 0.15s"}}>{l.label}</button>)}
+            </div>
+            <p style={{color:t.muted,fontSize:12,marginTop:12}}>All 23 AI tools will respond in your selected language.</p>
+          </div>
+        )}
+        {tab==="testimonials"&&(
+          <div style={{background:t.bg2,border:`1px solid ${t.border}`,borderRadius:16,padding:18}}>
+            <div style={{fontFamily:"'Cormorant Garamond',serif",color:t.text,fontSize:17,fontWeight:700,marginBottom:8}}>⭐ Add Testimonials</div>
+            <p style={{color:t.muted,fontSize:12,marginBottom:14,lineHeight:1.65}}>Add real client testimonials. They'll appear in the carousel on the home screen to build trust and convert visitors.</p>
+            {[["Client Name","name","Jane Smith"],["Their Role","role","CEO, StartupCo"]].map(([l,k,ph])=>(
+              <div key={k}><label style={{fontSize:10,color:t.muted,fontWeight:600,letterSpacing:1,textTransform:"uppercase",display:"block",marginBottom:3}}>{l}</label><input style={inp} placeholder={ph} value={newTesti[k]} onChange={e=>setNewTesti(p=>({...p,[k]:e.target.value}))}/></div>
+            ))}
+            <label style={{fontSize:10,color:t.muted,fontWeight:600,letterSpacing:1,textTransform:"uppercase",display:"block",marginBottom:3}}>Their Quote</label>
+            <textarea style={{...inp,resize:"none",height:70}} placeholder="What did they say about your service?" value={newTesti.text} onChange={e=>setNewTesti(p=>({...p,text:e.target.value}))}/>
+            <button className="btn" onClick={addTesti} style={{width:"100%",background:`linear-gradient(135deg,${ZENA.primary3},${ZENA.primary})`,color:"#fff",padding:"11px",fontSize:13,fontWeight:700}}>+ Add Testimonial</button>
+            {customTestis.length>0&&<div style={{marginTop:14}}>{customTestis.map((ts,i)=>(
+              <div key={i} style={{background:t.bg3,border:`1px solid ${t.border}`,borderRadius:10,padding:11,marginBottom:8,display:"flex",justifyContent:"space-between",alignItems:"flex-start"}}>
+                <div><div style={{color:t.text,fontSize:13,fontWeight:600}}>{ts.name}</div><div style={{color:t.muted,fontSize:11,marginBottom:3}}>{ts.role}</div><div style={{color:t.muted,fontSize:12,fontStyle:"italic"}}>"{ts.text.slice(0,70)}..."</div></div>
+                <button onClick={()=>{const list=customTestis.filter((_,x)=>x!==i);setCustomTestis(list);LS.set("customTestimonials",list);}} style={{background:"#ff6a6a15",border:"none",borderRadius:6,padding:"4px 8px",color:"#ff6a6a",cursor:"pointer",fontSize:12,flexShrink:0}}>×</button>
+              </div>
+            ))}</div>}
+          </div>
+        )}
+        {tab==="emailjs"&&(
+          <div style={{background:t.bg2,border:`1px solid ${t.border}`,borderRadius:16,padding:18}}>
+            <div style={{fontFamily:"'Cormorant Garamond',serif",color:t.text,fontSize:17,fontWeight:700,marginBottom:8}}>📨 Auto Email (EmailJS)</div>
+            <p style={{color:t.muted,fontSize:12,marginBottom:14,lineHeight:1.65}}>Connect EmailJS to automatically send welcome emails to new leads. Free up to 200 emails/month.</p>
+            <div style={{background:`${ZENA.primary}10`,border:`1px solid ${ZENA.primary}22`,borderRadius:10,padding:14,marginBottom:14}}>
+              <div style={{color:ZENA.primary,fontSize:12,fontWeight:600,marginBottom:6}}>Setup Steps:</div>
+              <ol style={{color:t.muted,fontSize:12,lineHeight:1.9,paddingLeft:16}}>
+                <li>Go to <strong style={{color:t.text}}>emailjs.com</strong> and create a free account</li>
+                <li>Create an Email Service (connect your Gmail)</li>
+                <li>Create an Email Template — use variables: {"{{name}}"}, {"{{email}}"}</li>
+                <li>Copy your credentials below and click Save</li>
+              </ol>
+            </div>
+            {[["Service ID","ejServiceId","service_xxxxxxx"],["Template ID","ejTemplateId","template_xxxxxxx"],["Public Key","ejPublicKey","your_public_key"]].map(([l,k,ph])=>(
+              <div key={k}><label style={{fontSize:10,color:t.muted,fontWeight:600,letterSpacing:1,textTransform:"uppercase",display:"block",marginBottom:3}}>{l}</label><input style={inp} placeholder={ph} value={local[k]||""} onChange={e=>setLocal(p=>({...p,[k]:e.target.value}))}/></div>
+            ))}
+            <button className="btn" onClick={save} style={{width:"100%",background:`linear-gradient(135deg,${ZENA.primary3},${ZENA.primary})`,color:"#fff",padding:"11px",fontSize:13,fontWeight:700}}>Save EmailJS Settings</button>
+          </div>
+        )}
+        {tab==="account"&&(
+          <div style={{background:t.bg2,border:`1px solid ${t.border}`,borderRadius:16,padding:18}}>
+            <div style={{fontFamily:"'Cormorant Garamond',serif",color:t.text,fontSize:17,fontWeight:700,marginBottom:14}}>👤 Account</div>
+            {session?(
+              <>
+                <div style={{background:t.bg3,border:`1px solid ${ZENA.primary}20`,borderRadius:12,padding:16,marginBottom:14}}>
+                  <div style={{width:44,height:44,borderRadius:"50%",background:`linear-gradient(135deg,${ZENA.primary3},${ZENA.primary})`,display:"flex",alignItems:"center",justifyContent:"center",color:"#fff",fontSize:14,fontWeight:700,marginBottom:10}}>{session.name.slice(0,2).toUpperCase()}</div>
+                  <div style={{color:t.text,fontWeight:600,fontSize:15}}>{session.name}</div>
+                  <div style={{color:t.muted,fontSize:12}}>{session.email}</div>
+                  <div style={{color:ZENA.primary,fontSize:11,marginTop:4,fontWeight:600,textTransform:"uppercase",letterSpacing:1}}>{session.plan} plan</div>
+                </div>
+                <button className="btn" onClick={onLogout} style={{width:"100%",background:"#ff6a6a15",border:"1px solid #ff6a6a25",color:"#ff6a6a",padding:"11px",fontSize:13,fontWeight:600}}>Log Out</button>
+              </>
+            ):(
+              <div style={{textAlign:"center",padding:"16px 0",color:t.muted,fontSize:13}}>No account logged in. Create an account to save your work across devices.</div>
+            )}
+            <div style={{marginTop:18,borderTop:`1px solid ${t.border}`,paddingTop:16}}>
+              <div style={{color:"#ff6a6a",fontSize:13,fontWeight:600,marginBottom:8}}>⚠️ Danger Zone</div>
+              <button className="btn" onClick={()=>{if(confirm("Clear ALL data? This cannot be undone.")){localStorage.clear();window.location.reload();}}} style={{background:"#ff6a6a12",border:"1px solid #ff6a6a25",color:"#ff6a6a",padding:"9px 14px",fontSize:12,fontWeight:600}}>Clear All Data & Reset</button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ── TOOL CHAT ─────────────────────────────────────────────────────────────────
+function ToolScreen({tool,onBack,dark,language,session,onShowLogin}){
+  const t=th(dark);
+  const hKey=`chat_${tool.id}`;
+  const [messages,setMessages]=useState(()=>LS.get(hKey,[]));
+  const [input,setInput]=useState("");
+  const [loading,setLoading]=useState(false);
+  const [copied,setCopied]=useState(null);
+  const [listening,setListening]=useState(false);
+  const [speaking,setSpeaking]=useState(false);
+  const [file,setFile]=useState(null);
+  const bottomRef=useRef(null);
+  const fileRef=useRef(null);
+  useEffect(()=>{bottomRef.current?.scrollIntoView({behavior:"smooth"});},[messages,loading]);
+  useEffect(()=>{LS.set(hKey,messages.slice(-50));},[messages]);
+  useEffect(()=>{const u=LS.get("usage",{});u[tool.id]=(u[tool.id]||0)+1;LS.set("usage",u);},[]);
+
+  if(tool.premium&&(!session||session.plan==="free")){
+    return(
+      <div style={{minHeight:"100vh",background:t.bg,display:"flex",alignItems:"center",justifyContent:"center",padding:24}}>
+        <div style={{background:t.bg2,border:`1px solid ${ZENA.primary}30`,borderRadius:22,padding:32,maxWidth:340,textAlign:"center"}}>
+          <div style={{fontSize:44,marginBottom:12}}>🔒</div>
+          <ZenaLogo size={22}/>
+          <div style={{fontFamily:"'Cormorant Garamond',serif",color:t.text,fontSize:22,fontWeight:700,marginBottom:8,marginTop:14}}>Premium Tool</div>
+          <div style={{color:t.muted,fontSize:13,lineHeight:1.7,marginBottom:20}}>{tool.label} is available on Growth & Premium plans. Create an account and upgrade to unlock it.</div>
+          <button className="btn" onClick={onShowLogin} style={{width:"100%",background:`linear-gradient(135deg,${ZENA.primary3},${ZENA.primary})`,color:"#fff",padding:"13px",fontSize:14,fontWeight:700,marginBottom:9}}>Login / Create Account</button>
+          <button className="btn" onClick={onBack} style={{width:"100%",background:t.bg3,border:`1px solid ${t.border}`,color:t.muted,padding:"11px",fontSize:13}}>← Back to Tools</button>
+        </div>
+      </div>
+    );
+  }
+
+  const langLabel=LANGS.find(l=>l.code===language)?.label||"English";
+  const sysPmt=`${tool.sys}\n\nAlways respond in ${langLabel}.`;
+
+  async function send(text){
+    const txt=(text||input).trim();
+    if(!txt&&!file||loading)return;
+    let content=txt;
+    if(file)content=`${txt?txt+"\n\n":""}[Attached: ${file.name}]\n\n${file.content}`;
+    const userMsg={role:"user",content};
+    const next=[...messages,userMsg];
+    setMessages(next);setInput("");setFile(null);setLoading(true);
+    try{
+      const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,system:sysPmt,messages:next.map(m=>({role:m.role,content:m.content}))})});
+      const data=await res.json();
+      const reply=data.content?.map(b=>b.text||"").join("")||"Something went wrong.";
+      setMessages(p=>[...p,{role:"assistant",content:reply}]);
+    }catch{setMessages(p=>[...p,{role:"assistant",content:"Connection error. Please try again."}]);}
+    setLoading(false);
+  }
+
+  function startVoice(){
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!SR){alert("Voice input requires Chrome browser.");return;}
+    const r=new SR();
+    r.lang=language==="zh"?"zh-CN":language==="ar"?"ar-SA":language+"-"+language.toUpperCase();
+    r.onresult=e=>setInput(p=>p+e.results[0][0].transcript);
+    r.onend=()=>setListening(false);
+    r.start();setListening(true);
+  }
+
+  function speak(text){
+    if(speaking){window.speechSynthesis.cancel();setSpeaking(false);return;}
+    const u=new SpeechSynthesisUtterance(text);
+    u.onend=()=>setSpeaking(false);
+    setSpeaking(true);window.speechSynthesis.speak(u);
+  }
+
+  function handleFile(e){
+    const f=e.target.files[0];if(!f)return;
+    const r=new FileReader();
+    r.onload=ev=>setFile({name:f.name,content:ev.target.result.slice(0,8000)});
+    r.readAsText(f);
+  }
+
+  function exportChat(){
+    const txt=messages.map(m=>`${m.role==="user"?"YOU":"ZENA AI"}: ${m.content}`).join("\n\n---\n\n");
+    const b=new Blob([`ZENA AI · ${tool.label}\n${"=".repeat(50)}\n\n${txt}`],{type:"text/plain"});
+    const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`zena-${tool.id}.txt`;a.click();
+  }
+
+  function copyMsg(idx,text){navigator.clipboard.writeText(text).then(()=>{setCopied(idx);setTimeout(()=>setCopied(null),1800);});}
+
+  return(
+    <div style={{display:"flex",flexDirection:"column",height:"100vh",background:t.bg}}>
+      <div style={{padding:"11px 13px",borderBottom:`1px solid ${t.border}`,background:t.bg2,display:"flex",alignItems:"center",gap:8,flexShrink:0}}>
+        <button onClick={onBack} style={{background:"none",border:`1px solid ${t.border}`,color:t.muted,borderRadius:9,padding:"5px 10px",cursor:"pointer",fontSize:12}}>← Back</button>
+        <span style={{fontSize:17}}>{tool.icon}</span>
+        <div style={{flex:1}}>
+          <div style={{display:"flex",alignItems:"center",gap:6}}>
+            <div style={{color:t.text,fontWeight:700,fontSize:13,fontFamily:"'Cormorant Garamond',serif"}}>{tool.label}</div>
+            {tool.premium&&<span style={{color:ZENA.primary,fontSize:9,background:`${ZENA.primary}18`,padding:"1px 6px",borderRadius:5,fontWeight:700,letterSpacing:0.5}}>PRO</span>}
+          </div>
+          <div style={{color:ZENA.primary,fontSize:10,opacity:0.85}}>{tool.tip} · {langLabel}</div>
+        </div>
+        <div style={{display:"flex",gap:6}}>
+          {messages.length>0&&<button onClick={exportChat} style={{background:`${ZENA.primary}15`,border:`1px solid ${ZENA.primary}28`,color:ZENA.primary,borderRadius:8,padding:"5px 9px",cursor:"pointer",fontSize:11}}>⬇</button>}
+          {messages.length>0&&<button onClick={()=>{if(confirm("Clear this chat?")){setMessages([]);LS.del(hKey);}}} style={{background:"none",border:`1px solid ${t.border}`,color:t.muted,borderRadius:8,padding:"5px 9px",cursor:"pointer",fontSize:11}}>🗑</button>}
+        </div>
+      </div>
+
+      <div style={{flex:1,overflowY:"auto",padding:"14px 12px"}}>
+        {messages.length===0&&(
+          <div style={{textAlign:"center",padding:"22px 12px"}}>
+            <div style={{fontSize:40,marginBottom:8}}>{tool.icon}</div>
+            <div style={{color:t.text,fontSize:17,fontFamily:"'Cormorant Garamond',serif",marginBottom:5,fontStyle:"italic"}}>{tool.label}</div>
+            <div style={{color:t.muted,fontSize:13,lineHeight:1.65,marginBottom:14}}>{tool.desc}</div>
+            <div style={{background:`${ZENA.primary}0e`,border:`1px solid ${ZENA.primary}22`,borderRadius:14,padding:"11px 14px",color:dark?"#c4a09a":"#7a4040",fontSize:12,fontStyle:"italic",textAlign:"left",lineHeight:1.65}}>💡 Try: {tool.ph}</div>
+            <div style={{marginTop:10,color:t.muted,fontSize:11}}>🎤 Voice · 📎 File upload · 🔊 Text-to-speech</div>
+          </div>
+        )}
+        {messages.map((m,i)=>{
+          const isUser=m.role==="user";
+          return(
+            <div key={i} className="mw" style={{display:"flex",justifyContent:isUser?"flex-end":"flex-start",marginBottom:10,alignItems:"flex-start"}}>
+              {!isUser&&<div style={{width:26,height:26,borderRadius:"50%",background:`linear-gradient(135deg,${ZENA.primary3},${ZENA.primary})`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:11,marginRight:7,flexShrink:0,marginTop:2,color:"#fff",fontStyle:"italic",fontFamily:"'Cormorant Garamond',serif",fontWeight:700}}>Z</div>}
+              <div>
+                <div style={{maxWidth:"79vw",background:isUser?(dark?"#1c1014":"#f0e4e0"):(dark?"#150c0e":"#fff"),border:`1px solid ${isUser?(dark?"#2e1820":"#e8c8c0"):ZENA.primary+"22"}`,borderRadius:isUser?"16px 16px 4px 16px":"4px 16px 16px 16px",padding:"10px 13px",color:t.text,fontSize:13,lineHeight:1.72,whiteSpace:"pre-wrap"}}>{m.content}</div>
+                <div style={{display:"flex",gap:5,marginTop:2}}>
+                  <button className="copy-btn" onClick={()=>copyMsg(i,m.content)} style={{color:copied===i?"#7AD4A0":t.muted}}>{copied===i?"✓ Copied":"Copy"}</button>
+                  {!isUser&&<button className="copy-btn" onClick={()=>speak(m.content)} style={{color:speaking?ZENA.primary:t.muted,opacity:1}}>{speaking?"⏹ Stop":"🔊 Speak"}</button>}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+        {loading&&(
+          <div style={{display:"flex",alignItems:"center",gap:7}}>
+            <div style={{width:26,height:26,borderRadius:"50%",background:`linear-gradient(135deg,${ZENA.primary3},${ZENA.primary})`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:11,color:"#fff",fontStyle:"italic",fontFamily:"'Cormorant Garamond',serif",fontWeight:700}}>Z</div>
+            <Dots c={ZENA.primary}/>
+          </div>
+        )}
+        <div ref={bottomRef}/>
+      </div>
+
+      {file&&<div style={{padding:"7px 12px",background:`${ZENA.primary}10`,borderTop:`1px solid ${ZENA.primary}18`,display:"flex",alignItems:"center",gap:8}}>
+        <span style={{fontSize:13}}>📎</span><span style={{color:ZENA.primary,fontSize:12,flex:1}}>{file.name}</span>
+        <button onClick={()=>setFile(null)} style={{background:"none",border:"none",color:"#ff6a6a",cursor:"pointer",fontSize:14}}>×</button>
+      </div>}
+
+      <div style={{padding:"9px 12px",borderTop:`1px solid ${t.border}`,background:t.bg2,flexShrink:0}}>
+        <div style={{display:"flex",gap:6,alignItems:"flex-end"}}>
+          <button onClick={startVoice} title="Voice" style={{background:listening?ZENA.primary:`${ZENA.primary}12`,border:`1px solid ${ZENA.primary}25`,borderRadius:11,width:40,height:40,fontSize:15,cursor:"pointer",transition:"all 0.18s",flexShrink:0}}>{listening?"🔴":"🎤"}</button>
+          <button onClick={()=>fileRef.current.click()} title="Upload file" style={{background:file?`${ZENA.primary}25`:`${ZENA.primary}10`,border:`1px solid ${ZENA.primary}25`,borderRadius:11,width:40,height:40,fontSize:15,cursor:"pointer",flexShrink:0}}>📎</button>
+          <input ref={fileRef} type="file" accept=".txt,.md,.csv,.js,.py,.html,.css,.json" onChange={handleFile} style={{display:"none"}}/>
+          <textarea value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send();}}} placeholder={listening?"Listening...":tool.ph} rows={2}
+            style={{flex:1,background:t.bg3,border:`1px solid ${input?ZENA.primary+"60":t.border}`,borderRadius:12,padding:"9px 11px",color:t.text,fontSize:13,resize:"none",lineHeight:1.5,transition:"border-color 0.2s"}}/>
+          <button onClick={()=>send()} disabled={(!input.trim()&&!file)||loading} style={{background:(!input.trim()&&!file)||loading?t.bg3:`linear-gradient(135deg,${ZENA.primary3},${ZENA.primary})`,border:"none",borderRadius:12,width:40,height:40,color:(!input.trim()&&!file)||loading?t.muted:"#fff",fontWeight:700,fontSize:16,cursor:(!input.trim()&&!file)||loading?"default":"pointer",transition:"all 0.18s",flexShrink:0}}>
+            {loading?<div className="sp"/>:"↑"}
+          </button>
+        </div>
+        <div style={{color:dark?"#2e1820":"#d0b0a8",fontSize:10,marginTop:4,textAlign:"center"}}>Enter to send · 🎤 Voice · 📎 File upload (.txt .csv .py .js .html) · 🔊 Speak responses</div>
+      </div>
+    </div>
+  );
+}
+
+// ── HOME ──────────────────────────────────────────────────────────────────────
+function HomeScreen({onSelect,onInvoice,onProposal,onDash,onSettings,onProjects,dark,brand,session,setShowLead,setShowPricing,setShowLogin}){
+  const t=th(dark);
+  const {canInstall,install}=usePWA();
+  const [filter,setFilter]=useState("All");
+  const [search,setSearch]=useState("");
+  const filtered=TOOLS.filter(tool=>{
+    const mc=filter==="All"||tool.cat===filter;
+    const ms=!search||tool.label.toLowerCase().includes(search.toLowerCase())||tool.desc.toLowerCase().includes(search.toLowerCase())||tool.subtitle.toLowerCase().includes(search.toLowerCase());
+    return mc&&ms;
+  });
+
+  return(
+    <div style={{minHeight:"100vh",background:t.bg,paddingBottom:48}}>
+      {/* Sticky Nav */}
+      <div style={{position:"sticky",top:0,zIndex:50,background:t.bg2,borderBottom:`1px solid ${t.border}`,padding:"10px 13px"}}>
+        <div style={{display:"flex",alignItems:"center",gap:7,marginBottom:7}}>
+          <ZenaLogo size={19}/>
+          <div style={{flex:1}}/>
+          {session?<div style={{color:t.muted,fontSize:11,display:"flex",alignItems:"center",gap:5}}><div style={{width:22,height:22,borderRadius:"50%",background:`linear-gradient(135deg,${ZENA.primary3},${ZENA.primary})`,display:"flex",alignItems:"center",justifyContent:"center",color:"#fff",fontSize:9,fontWeight:700}}>{session.name.slice(0,2).toUpperCase()}</div>{session.name.split(" ")[0]}</div>
+            :<button onClick={()=>setShowLogin(true)} className="ntab" style={{background:`${ZENA.primary}15`,border:`1px solid ${ZENA.primary}28`,color:ZENA.primary}}>Login / Register</button>}
+          <button onClick={()=>setShowPricing(true)} className="ntab" style={{background:`linear-gradient(135deg,${ZENA.primary3}22,${ZENA.primary}22)`,border:`1px solid ${ZENA.primary}35`,color:ZENA.primary,fontWeight:600}}>💰 Plans</button>
+          {canInstall&&<button onClick={install} className="ntab" style={{background:"#7AD4A018",border:"1px solid #7AD4A030",color:"#7AD4A0"}}>📲 Install</button>}
+          <button onClick={onSettings} className="ntab" style={{background:t.bg3,border:`1px solid ${t.border}`,color:t.muted}}>⚙️</button>
+        </div>
+        <div style={{display:"flex",gap:5,overflowX:"auto",paddingBottom:1}}>
+          {[["🧾","Invoice",onInvoice,ZENA.primary],["📝","Proposal",onProposal,"#A47AD4"],["📁","Projects",onProjects,"#D4A47A"],["📊","Analytics",onDash,"#7AD4A0"],["📧","Subscribe",()=>setShowLead(true),"#7AAED4"]].map(([icon,label,fn,c])=>(
+            <button key={label} onClick={fn} className="ntab" style={{background:`${c}12`,border:`1px solid ${c}25`,color:c,fontSize:11,flexShrink:0}}>{icon} {label}</button>
+          ))}
+          {brand.whatsapp&&<a href={`https://wa.me/${brand.whatsapp.replace(/\D/g,"")}`} target="_blank" className="ntab" style={{background:"#25D36612",border:"1px solid #25D36625",color:"#25D366",fontSize:11,flexShrink:0}}>💬 WhatsApp</a>}
+          {brand.calendly&&<a href={brand.calendly} target="_blank" className="ntab" style={{background:"#4C9AC912",border:"1px solid #4C9AC928",color:"#4C9AC9",fontSize:11,flexShrink:0}}>📅 Book</a>}
+          {brand.paypal&&<a href={brand.paypal} target="_blank" className="ntab" style={{background:"#0070BA12",border:"1px solid #0070BA25",color:"#0070BA",fontSize:11,flexShrink:0}}>💳 PayPal</a>}
+          {brand.stripe&&<a href={brand.stripe} target="_blank" className="ntab" style={{background:"#635BFF12",border:"1px solid #635BFF25",color:"#635BFF",fontSize:11,flexShrink:0}}>💳 Stripe</a>}
+        </div>
+      </div>
+
+      {/* Hero */}
+      <div style={{textAlign:"center",padding:"36px 20px 22px",background:dark?"radial-gradient(ellipse at 50% 0%,#2a0e14 0%,#0e0809 65%)":"radial-gradient(ellipse at 50% 0%,#fde8e4 0%,#fdf6f5 65%)",borderBottom:`1px solid ${t.border}`,position:"relative",overflow:"hidden"}}>
+        <div style={{position:"absolute",top:-60,left:"50%",transform:"translateX(-50%)",width:300,height:300,background:`radial-gradient(circle,${ZENA.primary}18 0%,transparent 70%)`,pointerEvents:"none"}}/>
+        <div style={{display:"inline-block",background:`${ZENA.primary}15`,border:`1px solid ${ZENA.primary}30`,borderRadius:20,padding:"4px 16px",color:ZENA.primary,fontSize:11,fontWeight:700,letterSpacing:2,marginBottom:14,textTransform:"uppercase"}}>✦ AI Business Suite</div>
+        <h1 className="rg-shimmer" style={{fontFamily:"'Cormorant Garamond',serif",fontSize:"clamp(32px,7vw,56px)",fontWeight:700,lineHeight:1.1,marginBottom:8,letterSpacing:-1}}>ZENA AI</h1>
+        <p style={{fontFamily:"'Cormorant Garamond',serif",color:t.muted,fontSize:"clamp(15px,3vw,20px)",fontStyle:"italic",marginBottom:6,lineHeight:1.4}}>Your AI Business Empire, In One Place.</p>
+        <p style={{color:t.muted,fontSize:12,lineHeight:1.7,maxWidth:320,margin:"0 auto 16px"}}>{brand.tagline||"23 AI tools to consult, create, sell, and scale — everything you need to build a profitable business."}</p>
+        <div style={{display:"flex",justifyContent:"center",gap:12,flexWrap:"wrap"}}>
+          {[["🛠️","23 Tools"],["🔒","Accounts"],["📎","File Upload"],["🎤","Voice"],["🌍","8 Languages"],["📊","Analytics"]].map(([icon,label])=>(
+            <div key={label} style={{color:t.muted,fontSize:11,display:"flex",alignItems:"center",gap:3}}><span>{icon}</span>{label}</div>
+          ))}
+        </div>
+      </div>
+
+      {/* Testimonials */}
+      <Carousel dark={dark}/>
+
+      {/* Search */}
+      <div style={{padding:"13px 13px 0",maxWidth:520,margin:"0 auto"}}>
+        <div style={{position:"relative"}}>
+          <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search all 23 tools..." style={{width:"100%",background:t.bg2,border:`1px solid ${search?ZENA.primary+"55":t.border}`,borderRadius:13,padding:"11px 16px 11px 38px",color:t.text,fontSize:13,transition:"border-color 0.2s"}}/>
+          <span style={{position:"absolute",left:13,top:"50%",transform:"translateY(-50%)",fontSize:14,color:t.muted}}>🔍</span>
+        </div>
+      </div>
+
+      {/* Quick Access */}
+      <div style={{padding:"10px 13px 0",maxWidth:520,margin:"0 auto",display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:8}}>
+        {[[onInvoice,"🧾","Invoice",ZENA.primary],[onProposal,"📝","Proposal","#A47AD4"],[onProjects,"📁","Projects","#D4A47A"]].map(([fn,icon,label,c])=>(
+          <button key={label} onClick={fn} className="tool-card" style={{background:t.card,border:`1px solid ${c}20`,padding:"12px 8px",textAlign:"center"}}>
+            <div style={{fontSize:20,marginBottom:4}}>{icon}</div>
+            <div style={{fontFamily:"'Cormorant Garamond',serif",color:t.text,fontSize:13,fontWeight:700}}>{label}</div>
+          </button>
+        ))}
+      </div>
+
+      {/* Filter */}
+      <div style={{padding:"12px 0 0",overflowX:"auto"}}>
+        <div style={{display:"flex",gap:6,padding:"0 13px",width:"max-content"}}>
+          {CATS.map(c=><button key={c} onClick={()=>setFilter(c)} style={{background:filter===c?`linear-gradient(135deg,${ZENA.primary3},${ZENA.primary})`:(dark?"#150c0e":"#fff"),border:`1px solid ${filter===c?ZENA.primary:t.border}`,borderRadius:20,padding:"5px 14px",color:filter===c?"#fff":t.muted,fontSize:12,fontWeight:filter===c?700:400,cursor:"pointer",fontFamily:"'DM Sans',sans-serif",whiteSpace:"nowrap",transition:"all 0.15s"}}>{c}</button>)}
+        </div>
+      </div>
+
+      {/* Tools */}
+      <div style={{padding:"12px 13px 0",maxWidth:520,margin:"0 auto"}}>
+        <div style={{color:dark?"#2e1820":"#d0b0a8",fontSize:11,fontWeight:700,letterSpacing:2,textTransform:"uppercase",marginBottom:10,textAlign:"center"}}>{filtered.length} tool{filtered.length!==1?"s":""}{!session?" · 🔒 = Premium":""}</div>
+        <div style={{display:"flex",flexDirection:"column",gap:9}}>
+          {filtered.map((tool,i)=>(
+            <button key={tool.id} className={`tool-card fade-up`} onClick={()=>onSelect(tool.id)}
+              style={{background:t.card,border:`1px solid ${tool.color}1c`,animationDelay:`${i*0.038}s`}}>
+              <div style={{display:"flex",alignItems:"flex-start",gap:11}}>
+                <div style={{width:42,height:42,borderRadius:12,background:`linear-gradient(135deg,${tool.color}20,${tool.color}08)`,border:`1px solid ${tool.color}20`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:19,flexShrink:0}}>{tool.icon}</div>
+                <div style={{flex:1}}>
+                  <div style={{display:"flex",alignItems:"center",marginBottom:1}}>
+                    <span style={{fontFamily:"'Cormorant Garamond',serif",color:t.text,fontSize:15,fontWeight:700}}>{tool.label}</span>
+                    {tool.premium&&<span style={{color:ZENA.primary,fontSize:9,marginLeft:6,background:`${ZENA.primary}15`,padding:"1px 5px",borderRadius:4,fontWeight:700}}>PRO</span>}
+                    <span className="arr" style={{color:ZENA.primary,fontSize:13,marginLeft:"auto"}}>→</span>
+                  </div>
+                  <div style={{color:tool.color,fontSize:10,marginBottom:3,opacity:0.85}}>{tool.subtitle}</div>
+                  <p style={{color:t.muted,fontSize:12,lineHeight:1.6}}>{tool.desc}</p>
+                </div>
+              </div>
+              <div style={{marginTop:9,paddingTop:8,borderTop:`1px solid ${tool.color}10`,display:"flex",justifyContent:"space-between",alignItems:"center",flexWrap:"wrap",gap:5}}>
+                <div style={{display:"flex",gap:4,flexWrap:"wrap"}}>{tool.badges.map(b=><Tag key={b} l={b} c={tool.color}/>)}</div>
+                <div style={{background:`${tool.color}0e`,border:`1px solid ${tool.color}18`,borderRadius:7,padding:"2px 8px",color:tool.color,fontSize:10,fontWeight:600,whiteSpace:"nowrap"}}>💰 {tool.tip}</div>
+              </div>
+            </button>
+          ))}
+        </div>
+        {filtered.length===0&&<div style={{textAlign:"center",color:t.muted,padding:"36px 0",fontSize:14}}>No tools match your search.</div>}
+        <div style={{marginTop:20,textAlign:"center",color:dark?"#2e1820":"#e0c0bc",fontSize:12,lineHeight:2}}>
+          Powered by Claude AI<br/>
+          <span className="rg-shimmer" style={{fontSize:13,fontFamily:"'Cormorant Garamond',serif",fontStyle:"italic",fontWeight:600}}>ZENA AI · usezena.com</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── ROOT ──────────────────────────────────────────────────────────────────────
+function App(){
+  const [screen,setScreen]=useState("home");
+  const [activeTool,setActiveTool]=useState(null);
+  const [dark,setDark]=useState(true);
+  const [language,setLanguage]=useState("en");
+  const [brand,setBrand]=useState(()=>LS.get("brand",{name:"ZENA AI",tagline:"Your AI Business Empire, In One Place.",color:ZENA.primary,whatsapp:"",calendly:"",paypal:"",stripe:"",ejServiceId:"",ejTemplateId:"",ejPublicKey:""}));
+  const [session,setSession]=useState(()=>LS.get("session",null));
+  const [showLead,setShowLead]=useState(false);
+  const [showPricing,setShowPricing]=useState(false);
+  const [showLogin,setShowLogin]=useState(false);
+
+  useEffect(()=>{document.body.className=dark?"dark":"light";},[dark]);
+  useEffect(()=>{const leads=LS.get("leads",[]);if(leads.length===0){const id=setTimeout(()=>setShowLead(true),60000);return()=>clearTimeout(id);};},[]);
+
+  const toggleDark=()=>setDark(p=>!p);
+  const tool=TOOLS.find(t=>t.id===activeTool);
+  function logout(){LS.del("session");setSession(null);setScreen("home");}
+  function updateBrand(b){setBrand(b);LS.set("brand",b);}
+
+  if(screen==="tool"&&tool) return <ToolScreen tool={tool} onBack={()=>setScreen("home")} dark={dark} language={language} session={session} onShowLogin={()=>setShowLogin(true)}/>;
+  if(screen==="invoice") return <InvoiceScreen onBack={()=>setScreen("home")} dark={dark}/>;
+  if(screen==="proposal") return <ProposalScreen onBack={()=>setScreen("home")} dark={dark} language={language}/>;
+  if(screen==="dashboard") return <Dashboard onBack={()=>setScreen("home")} dark={dark}/>;
+  if(screen==="settings") return <SettingsScreen onBack={()=>setScreen("home")} dark={dark} toggleDark={toggleDark} language={language} setLanguage={setLanguage} brand={brand} setBrand={updateBrand} session={session} onLogout={logout}/>;
+  if(screen==="projects") return <ProjectTracker onBack={()=>setScreen("home")} dark={dark}/>;
+
+  return(
+    <>
+      {showLead&&<LeadModal onClose={()=>setShowLead(false)} dark={dark}/>}
+      {showPricing&&<PricingModal onClose={()=>setShowPricing(false)} dark={dark}/>}
+      {showLogin&&<LoginModal onClose={()=>setShowLogin(false)} onLogin={s=>{setSession(s);LS.set("session",s);}} dark={dark}/>}
+      <HomeScreen
+        onSelect={id=>{setActiveTool(id);setScreen("tool");}}
+        onInvoice={()=>setScreen("invoice")}
+        onProposal={()=>setScreen("proposal")}
+        onDash={()=>setScreen("dashboard")}
+        onSettings={()=>setScreen("settings")}
+        onProjects={()=>setScreen("projects")}
+        dark={dark} brand={brand} session={session}
+        setShowLead={setShowLead}
+        setShowPricing={setShowPricing}
+        setShowLogin={setShowLogin}
+      />
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
